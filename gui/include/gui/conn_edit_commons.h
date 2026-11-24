@@ -46,8 +46,8 @@
 #define _(s) wxGetTranslation((s)).ToStdString()
 #endif
 
-static const std::string kPortHelp =
-    _("Port number (1025 - 65535, often 10110)");
+static const char* const kPortHelp =
+    wxTRANSLATE("Port number (1025 - 65535, often 10110)");
 
 static const std::string kDefaultOutputFilter = "ECRMC,ECRMB,ECAPB,ECXTE";
 
@@ -109,7 +109,7 @@ public:
 
 protected:
   explicit PortTextCtrl(wxWindow* parent)
-      : TextCtrlWithHelp(parent, kPortHelp) {}
+      : TextCtrlWithHelp(parent, _(kPortHelp)) {}
 };
 
 /** Checkbox handling " active route autopilot/repeater data". */
