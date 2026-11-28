@@ -22,6 +22,7 @@
  */
 
 // For compilers that support precompilation, includes "wx.h".
+#include <algorithm>
 #include <wx/wxprec.h>
 
 #include <wx/button.h>
@@ -573,8 +574,7 @@ void TCWin::PaintChart(wxDC &dc, const wxRect &chartRect) {
     for (i = 0; i < 26; i++) {
       int tt = tt_localtz + (i * FORWARD_ONE_HOUR_STEP);
       ptcmgr->GetTideOrCurrent(tt, pIDX->IDX_rec_num, tcv[i], dir);
-      tt_tcv[i] = tt;            // store the corresponding time_t value
-      float tcvalue_i = tcv[i];  // unconverted value
+      tt_tcv[i] = tt;  // store the corresponding time_t value
 
       // Convert tide values from station units to user's height units
       Station_Data *pmsd = pIDX->pref_sta_data;
@@ -596,11 +596,23 @@ void TCWin::PaintChart(wxDC &dc, const wxRect &chartRect) {
 
       if (TIDE_PLOT == m_plot_type) {
         if (!((tcv[i] > val) == wt) && (i > 0)) {  // if tide flow sense change
-          float tcvalue;                           // look backward for HW or LW
-          time_t tctime;
-          ptcmgr->GetHightOrLowTide(tt, BACKWARD_TEN_MINUTES_STEP,
-                                    BACKWARD_ONE_MINUTES_STEP, tcvalue_i, wt,
-                                    pIDX->IDX_rec_num, tcvalue, tctime);
+          // The sense changed between the samples at tt - 2 h, tt - 1 h and
+          // tt, so the HW or LW lies within these two hours. Take the highest
+          // or lowest value there, minute by minute. For the first sample the
+          // window starts where the initial sense was measured.
+          float tcvalue, d;
+          time_t tctime =
+              std::max<time_t>(tt - 2 * FORWARD_ONE_HOUR_STEP,
+                               tt_localtz + BACKWARD_TEN_MINUTES_STEP);
+          ptcmgr->GetTideOrCurrent(tctime, pIDX->IDX_rec_num, tcvalue, d);
+          for (time_t t1 = tctime + 60; t1 <= tt; t1 += 60) {
+            float v;
+            ptcmgr->GetTideOrCurrent(t1, pIDX->IDX_rec_num, v, d);
+            if (wt ? v > tcvalue : v < tcvalue) {
+              tcvalue = v;
+              tctime = t1;
+            }
+          }
           if (tctime > tt_localtz) {  // Only show events visible in graphic
                                       // presently shown
             wxDateTime tcd;           // write date
@@ -612,7 +624,7 @@ void TCWin::PaintChart(wxDC &dc, const wxRect &chartRect) {
             s.Printf(tcd.Format("%H:%M  "));
 
             // Convert tcvalue to preferred height units (it comes from
-            // GetHightOrLowTide in station units)
+            // GetTideOrCurrent in station units)
             double tcvalue_converted = tcvalue;
             Station_Data *pmsd = pIDX->pref_sta_data;
             if (pmsd) {
