@@ -183,6 +183,8 @@ public:
                 const wxPoint &pos, const wxSize &size, long style,
                 grib_pi *ppi, double scale_factor);
   ~GRIBUICtrlBar();
+  /** Saves the display settings; the destructor calls it as well. */
+  void SaveConfig();
 
   void OpenFile(bool newestFile = false);
 
