@@ -8384,7 +8384,8 @@ int ChartCanvas::PrepareContextSelections(double lat, double lon) {
     if (m_pSelectedTrack) seltype |= SELTYPE_TRACKSEGMENT;
   }
 
-#if 0  // disable tide and current graph on right click
+#ifdef __OCPN__IOS__  // elsewhere tide and current graph are off on right
+                      // click; a long press is the only menu on iOS
   {
     if (pFindCurrent) {
       m_pIDXCandidate = FindBestCurrentObject(slat, slon);
@@ -8450,6 +8451,7 @@ void ChartCanvas::CallPopupMenu(int x, int y) {
 
   // If tide or current point is selected, then show the TC dialog immediately
   // without context menu
+#ifndef __OCPN__IOS__  // iOS: the menu offers it, as "Show Tide Information"
   if (SELTYPE_CURRENTPOINT == seltype) {
     DrawTCWindow(x, y, (void *)m_pIDXCandidate);
     Refresh(false);
@@ -8461,6 +8463,7 @@ void ChartCanvas::CallPopupMenu(int x, int y) {
     Refresh(false);
     return;
   }
+#endif
 
   InvokeCanvasMenu(x, y, seltype);
 
