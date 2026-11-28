@@ -505,8 +505,18 @@ dashboard_pi::~dashboard_pi(void) {
   delete _img_plus;
 }
 
+#ifdef __OCPN__IOS__
+void ocpnios_AddSuspendSave(void (*)(void *), void *);  // app/ios/suspend_save.cpp
+void ocpnios_RemoveSuspendSave(void *);
+#endif
+
 int dashboard_pi::Init(void) {
   AddLocaleCatalog(_T("opencpn-dashboard_pi"));
+#ifdef __OCPN__IOS__
+  // iOS never runs DeInit(): also save on the way to the background.
+  ocpnios_AddSuspendSave(
+      [](void *pi) { static_cast<dashboard_pi *>(pi)->SaveConfig(); }, this);
+#endif
 
   mVar = NAN;
   mPriPosition = 99;
@@ -705,6 +715,9 @@ int dashboard_pi::Init(void) {
 }
 
 bool dashboard_pi::DeInit(void) {
+#ifdef __OCPN__IOS__
+  ocpnios_RemoveSuspendSave(this);
+#endif
   SaveConfig();
   if (IsRunning())  // Timer started?
     Stop();         // Stop timer
