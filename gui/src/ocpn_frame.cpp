@@ -5463,6 +5463,14 @@ void MyFrame::ProcessUnitTest() {
 }
 double gCog_last;
 
+// True when the 10 Hz timer redraws the canvas: ten-hertz updates are on and
+// own ship moves, with a course and a speed of at least 0.1 kn (the threshold
+// below which the ground truth handler stops extrapolating). Otherwise the
+// 1 Hz timer does the periodic chart update and redraw.
+static bool TenHzRedraw() {
+  return g_btenhertz && !std::isnan(gCog) && gSog >= 0.1;
+}
+
 void MyFrame::OnFrameTenHzTimer(wxTimerEvent &event) {
   // Check to see if in non-North-Up mode
   bool b_rotate = false;
@@ -5474,7 +5482,7 @@ void MyFrame::OnFrameTenHzTimer(wxTimerEvent &event) {
 
   bool b_update = false;
   if (g_btenhertz) {
-    if (!std::isnan(gCog) && !std::isnan(gSog)) {
+    if (TenHzRedraw()) {
       // Estimate current state by extrapolating from last "ground truth" state
 
       struct timespec now;
@@ -5513,9 +5521,6 @@ void MyFrame::OnFrameTenHzTimer(wxTimerEvent &event) {
         gLat = asin(sy * cD + cy * sD * ca) * 180 / M_PI;
       }
 
-      // Only with a valid course and speed is there own ship motion to show.
-      // Without, a full canvas refresh every 100 ms changed nothing on screen
-      // and kept the CPU busy.
       b_update = true;
     }
   }
@@ -5756,7 +5761,7 @@ void MyFrame::OnFrameTimer1(wxTimerEvent &event) {
 
   //      Update the chart database and displayed chart
   bool bnew_view = false;
-  if (!g_btenhertz) bnew_view = DoChartUpdate();
+  if (!TenHzRedraw()) bnew_view = DoChartUpdate();
 
   g_blinker_tick++;
 
@@ -5838,10 +5843,12 @@ void MyFrame::OnFrameTimer1(wxTimerEvent &event) {
           // Rotation is handled by 10Hz timer, do not duplicate here
           bool b_rotate = cc->GetUpMode() != NORTH_UP_MODE;
           if (!b_rotate) {
-            if ((!g_btenhertz)) {
+            if (!TenHzRedraw()) {
               if (cc->m_bFollow) {
                 cc->DoCanvasUpdate();
-                if (bnew_view)
+                // Ten-hertz updates on but no course or speed: redraw every
+                // second for AIS targets and own ship.
+                if (bnew_view || g_btenhertz)
                   cc->Refresh(false);  // honor ownship state update
               } else
                 cc->Refresh(false);
