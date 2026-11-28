@@ -135,14 +135,15 @@ void CursorData::AddTrackingControl(wxControl *ctrl1, wxControl *ctrl2,
     if (!vertical) {
       auto it = s_iosSwitchNames.find(ctrl1);
       if (it == s_iosSwitchNames.end()) {
-        name = new wxStaticText(ctrl1->GetParent(), wxID_ANY, ctrl1->GetLabel());
+        name =
+            new wxStaticText(ctrl1->GetParent(), wxID_ANY, ctrl1->GetLabel());
         ctrl1->SetLabel(wxEmptyString);
         s_iosSwitchNames[ctrl1] = name;
       } else {
         name = it->second;
       }
-      m_fgTrackingControls->Add(name, 0,
-                                wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP | wxBOTTOM, 16);
+      m_fgTrackingControls->Add(
+          name, 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxTOP | wxBOTTOM, 16);
       name->Show();
     } else {
       m_fgTrackingControls->Add(
@@ -172,8 +173,8 @@ void CursorData::AddTrackingControl(wxControl *ctrl1, wxControl *ctrl2,
     else if (!vertical)
       m_fgTrackingControls->Add(0, 0, 1, wxALL, 1);
     if (name)
-      m_fgTrackingControls->Add(ctrl1, 0,
-                                wxALIGN_CENTER_VERTICAL | wxALIGN_RIGHT | wxRIGHT, 16);
+      m_fgTrackingControls->Add(
+          ctrl1, 0, wxALIGN_CENTER_VERTICAL | wxALIGN_RIGHT | wxRIGHT, 16);
     return;
 #endif
     m_fgTrackingControls->Add(ctrl1, 0, wxALL, 1);

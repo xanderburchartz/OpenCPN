@@ -178,6 +178,12 @@ void GribTimelineRecordSet::ClearCachedData() {
 //          GRIB CtrlBar Implementation
 //---------------------------------------------------------------------------------------
 
+#ifdef __OCPN__IOS__
+void ocpnios_AddSuspendSave(void (*)(void *),
+                            void *);  // app/ios/suspend_save.cpp
+void ocpnios_RemoveSuspendSave(void *);
+#endif
+
 GRIBUICtrlBar::GRIBUICtrlBar(wxWindow *parent, wxWindowID id,
                              const wxString &title, const wxPoint &pos,
                              const wxSize &size, long style, GribPi *ppi,
@@ -354,9 +360,23 @@ GRIBUICtrlBar::GRIBUICtrlBar(wxWindow *parent, wxWindowID id,
 
   createRequestDialog();
 #endif
+#ifdef __OCPN__IOS__
+  // iOS never runs the destructor: also save on the way to the background.
+  ocpnios_AddSuspendSave(
+      [](void *bar) { static_cast<GRIBUICtrlBar *>(bar)->SaveConfig(); }, this);
+#endif
 }
 
 GRIBUICtrlBar::~GRIBUICtrlBar() {
+#ifdef __OCPN__IOS__
+  ocpnios_RemoveSuspendSave(this);
+#endif
+  SaveConfig();
+  delete m_vpMouse;
+  delete m_pTimelineSet;
+}
+
+void GRIBUICtrlBar::SaveConfig() {
   wxFileConfig *pConf = GetOCPNConfigObject();
   ;
 
@@ -420,8 +440,6 @@ GRIBUICtrlBar::~GRIBUICtrlBar() {
     pConf->Write("WaveHeight", xyGribConfig.waveHeight);
     pConf->Write("WindWaves", xyGribConfig.windWaves);
   }
-  delete m_vpMouse;
-  delete m_pTimelineSet;
 }
 
 #ifdef __OCPN__IOS__
