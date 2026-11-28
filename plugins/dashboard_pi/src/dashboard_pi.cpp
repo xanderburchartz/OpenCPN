@@ -506,8 +506,19 @@ dashboard_pi::~dashboard_pi() {
   delete _img_plus;
 }
 
+#ifdef __OCPN__IOS__
+void ocpnios_AddSuspendSave(void (*)(void *),
+                            void *);  // app/ios/suspend_save.cpp
+void ocpnios_RemoveSuspendSave(void *);
+#endif
+
 int dashboard_pi::Init() {
   AddLocaleCatalog("opencpn-dashboard_pi");
+#ifdef __OCPN__IOS__
+  // iOS never runs DeInit(): also save on the way to the background.
+  ocpnios_AddSuspendSave(
+      [](void *pi) { static_cast<dashboard_pi *>(pi)->SaveConfig(); }, this);
+#endif
 
   m_var = NAN;
   m_pri_position = 99;
@@ -706,6 +717,9 @@ int dashboard_pi::Init() {
 }
 
 bool dashboard_pi::DeInit() {
+#ifdef __OCPN__IOS__
+  ocpnios_RemoveSuspendSave(this);
+#endif
   SaveConfig();
   if (IsRunning())  // Timer started?
     Stop();         // Stop timer
@@ -5735,8 +5749,8 @@ void DashboardWindow::OnSize(wxSizeEvent &event) {
   static bool busy = false;
   const wxSize need = itemBoxSizer->GetMinSize();
   wxWindow *frame = GetParent();
-  // The frame, not this window: at startup with the pane restored, the window had
-  // its height and the frame below it stayed black.
+  // The frame, not this window: at startup with the pane restored, the window
+  // had its height and the frame below it stayed black.
   if (!busy && frame && frame->IsTopLevel() && need.y > 0 &&
       abs(frame->GetClientSize().y - need.y) > 2) {
     busy = true;
@@ -5902,7 +5916,8 @@ wxSize DashboardWindow::IosNaturalMinSize() {
   wxSize hint(DefaultWidth, DefaultWidth);
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
     DashboardInstrument *inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
-    hint.x = wxMax(hint.x, inst->GetSize(itemBoxSizer->GetOrientation(), hint).x);
+    hint.x =
+        wxMax(hint.x, inst->GetSize(itemBoxSizer->GetOrientation(), hint).x);
   }
   hint.y = hint.x;
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
