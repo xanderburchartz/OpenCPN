@@ -69,6 +69,17 @@ BEGIN_EVENT_TABLE(Piano, wxEvtHandler)
 EVT_TIMER(PIANO_EVENT_TIMER, Piano::onTimerEvent)
 END_EVENT_TABLE()
 
+// Room below the bar that it keeps free (iOS: the home indicator strip; the
+// chart runs under it). Part of GetHeight(), so the scale and the overlays stay
+// above it.
+static int BarInsetBottom(ChartCanvas *canvas) {
+#ifdef __OCPN__IOS__
+  return ocpnios_ChartBarInsetBottom(canvas);
+#else
+  return 0;
+#endif
+}
+
 Piano::Piano(ChartCanvas *parent) {
   m_parentCanvas = parent;
 
@@ -238,7 +249,7 @@ void Piano::BuildGLTexture() {
       !m_pPolyIconBmp)
     return;
 
-  int h = GetHeight();
+  int h = GetHeight() - BarInsetBottom(m_parentCanvas);
 
   wxBrush tbackBrush;  // transparent back brush
   ocpnStyle::Style *style = g_StyleManager->GetCurrentStyle();
@@ -357,7 +368,7 @@ void Piano::DrawGLSL(int off) {
 #ifdef ocpnUSE_GL
   unsigned int w = m_parentCanvas->GetClientSize().x *
                    m_parentCanvas->GetContentScaleFactor();
-  int h = GetHeight();
+  int h = GetHeight() - BarInsetBottom(m_parentCanvas);
   unsigned int endx = 0;
 
   if (static_cast<int>(m_tex_piano_height) != h) BuildGLTexture();
@@ -799,7 +810,7 @@ void Piano::FormatKeys() {
   // Max width available
   m_width_avail = width;
 
-  int height = GetHeight();
+  int height = GetHeight() - BarInsetBottom(m_parentCanvas);
 
   int nKeys = m_composite_array.size();
   int kw = style->chartStatusIconWidth;
@@ -971,6 +982,7 @@ int Piano::GetHeight() {
     height = wxMax(height, 10);
   }
   height *= g_Platform->GetDisplayDensityFactor();
+  height += BarInsetBottom(m_parentCanvas);
 
 #ifdef __ANDROID__
   height = wxMax(height, 4 * g_Platform->GetDisplayDPmm());

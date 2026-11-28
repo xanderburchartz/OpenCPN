@@ -68,6 +68,9 @@ wxGridCellRenderer* ocpnios_NewSwitchCellRenderer();
 void ocpnios_NmeaFilterRowLayout(wxPanel* row, wxCheckBox*& checkbox,
                                  wxTextCtrl*& filter_period);
 void ocpnios_OnStartupDone();
+/** Height of the home indicator strip under the chart bar, in canvas pixels
+ * (the chart itself runs under it to the screen edge). */
+int ocpnios_ChartBarInsetBottom(wxWindow* canvas);
 int ocpnios_OverlayInsetLeft(wxWindow* canvas, int top, int bottom);
 int ocpnios_OverlayInsetRight(wxWindow* canvas, int top, int bottom);
 wxColour ocpnios_PluginCardBg();
