@@ -84,7 +84,9 @@ bool CommDecoder::DecodeRMC(std::string s, NavData& temp_data) {
     } else
       return false;
 
-    if (!std::isnan(m_NMEA0183.Rmc.SpeedOverGroundKnots)) {
+    // A negative speed is not valid: leave SOG not available.
+    if (!std::isnan(m_NMEA0183.Rmc.SpeedOverGroundKnots) &&
+        m_NMEA0183.Rmc.SpeedOverGroundKnots >= 0) {
       temp_data.gSog = m_NMEA0183.Rmc.SpeedOverGroundKnots;
     }
     if (!std::isnan(temp_data.gSog) && (temp_data.gSog > 0.05)) {
@@ -213,18 +215,18 @@ bool CommDecoder::DecodeVTG(std::string s, NavData& temp_data) {
   if (!m_NMEA0183.PreParse()) return false;
   if (!m_NMEA0183.Parse()) return false;
 
-  if (!std::isnan(m_NMEA0183.Vtg.SpeedKnots))
-    temp_data.gSog = m_NMEA0183.Vtg.SpeedKnots;
+  // A negative speed is not valid: no SOG and no COG from this sentence.
+  const bool speed_ok =
+      !std::isnan(m_NMEA0183.Vtg.SpeedKnots) && m_NMEA0183.Vtg.SpeedKnots >= 0;
+  if (speed_ok) temp_data.gSog = m_NMEA0183.Vtg.SpeedKnots;
 
-  if (!std::isnan(m_NMEA0183.Vtg.SpeedKnots) &&
-      !std::isnan(m_NMEA0183.Vtg.TrackDegreesTrue)) {
+  if (speed_ok && !std::isnan(m_NMEA0183.Vtg.TrackDegreesTrue)) {
     temp_data.gCog = m_NMEA0183.Vtg.TrackDegreesTrue;
   }
 
   // If COG-T is not available but COG-M is, then
   //  create COG-T from COG-M and gVar
-  if (!std::isnan(m_NMEA0183.Vtg.SpeedKnots) &&
-      !std::isnan(m_NMEA0183.Vtg.TrackDegreesMagnetic)) {
+  if (speed_ok && !std::isnan(m_NMEA0183.Vtg.TrackDegreesMagnetic)) {
     // establish gVar, if not already set
     if (std::isnan(gVar) && (g_UserVar != 0.0)) gVar = g_UserVar;
 
