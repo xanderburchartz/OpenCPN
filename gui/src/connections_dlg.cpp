@@ -395,8 +395,11 @@ public:
         m_tooltips[row][0] = _("Disabled, click to enable");
       std::string protocol = NavAddr::BusToString((*it)->GetCommProtocol());
 #ifdef __OCPN__IOS__
+      const wxString name = (*it)->type == INTERNAL_GPS
+                                ? wxString(_("Built-in GPS"))
+                                : (*it)->GetStrippedDSPort();
       SetCellValue(row, 1,
-                   (*it)->GetStrippedDSPort() + "\n" + protocol + "  \u00b7  " +
+                   name + "\n" + protocol + "  \u00b7  " +
                        (*it)->GetPortDirectionValueStr());
 #else
       SetCellValue(row, 1, protocol);
