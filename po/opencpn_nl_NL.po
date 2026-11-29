@@ -2145,7 +2145,7 @@ msgstr ""
 
 #: model/src/comm_drv_n0183_net.cpp:321
 msgid "Cannot connect to remote server "
-msgstr ""
+msgstr "Geen verbinding met server "
 
 #: model/src/comm_n0183_output.cpp:225
 msgid "Connecting to "
