@@ -21,6 +21,7 @@
 #include "model/gui_vars.h"
 
 #include "chart_ctx_factory.h"
+#include "chcanv.h"
 #include "displays.h"
 #include "navutil.h"
 #include "ocpn_platform.h"
@@ -159,6 +160,14 @@ void LoadS57() {
 
     pConfig->LoadS57Config();
     ps52plib->SetPLIBColorScheme(global_color_scheme, ChartCtxFactory());
+
+    // The world background chart takes its dusk and night colours from this
+    // library. Set them now in case the scheme was set before it was loaded.
+    for (unsigned int i = 0; i < g_canvasArray.GetCount(); i++) {
+      ChartCanvas *cc = g_canvasArray.Item(i);
+      if (cc && cc->GetWorldBackgroundChart())
+        cc->GetWorldBackgroundChart()->SetColorScheme(global_color_scheme);
+    }
 
     if (wxTheApp->GetTopWindow()) {
       ps52plib->SetDisplayWidth(g_monitor_info[g_current_monitor].width);

@@ -47,10 +47,13 @@
 #include "model/config_vars.h"
 
 #include "chartbase.h"  // for projections
+#include "color_handler.h"
 #include "dychart.h"
 #include "gshhs.h"
 #include "linmath.h"
 #include "ocpndc.h"
+#include "s52plib.h"
+#include "shapefile_basemap.h"
 
 #ifdef ocpnUSE_GL
 #include "shaders.h"
@@ -116,7 +119,6 @@ void GSHHSChart::SetColorScheme(ColorScheme scheme) {
   water = wxColor(170, 195, 240);
 
   float dim = 1.0;
-
   switch (scheme) {
     case GLOBAL_COLOR_SCHEME_DUSK:
       dim = 0.5;
@@ -126,16 +128,28 @@ void GSHHSChart::SetColorScheme(ColorScheme scheme) {
       dim = 0.25;
       break;
     default:
-      return;
+      break;
   }
-
-  land.Set(land.Red() * dim, land.Green() * dim, land.Blue() * dim);
-  water.Set(water.Red() * dim, water.Green() * dim, water.Blue() * dim);
+  if (dim < 1.0 && ps52plib) {
+    // Use the land and deep water colours of the S52 scheme, as vector charts
+    // do. The day colours dimmed to a half or a quarter left a large
+    // blue-grey area on the screen at dusk and at night. Until the library
+    // is loaded the dimmed day colours stay; LoadS57() then sets the scheme
+    // again.
+    land = GetGlobalColor("LANDA");
+    water = GetGlobalColor("DEPDW");
+  } else if (dim < 1.0) {
+    land.Set(land.Red() * dim, land.Green() * dim, land.Blue() * dim);
+    water.Set(water.Red() * dim, water.Green() * dim, water.Blue() * dim);
+  }
+  // The shapefile basemap draws the land over this chart: same colour.
+  gShapeBasemap.SetBasemapLandColor(land);
 }
 
 void GSHHSChart::SetColorsDirect(wxColour newLand, wxColour newWater) {
   land = newLand;
   water = newWater;
+  gShapeBasemap.SetBasemapLandColor(land);
 }
 
 void GSHHSChart::Reset() {
