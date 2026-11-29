@@ -32,6 +32,9 @@
 #ifdef __ANDROID__
 #include "androidUTIL.h"
 #endif
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 
 #include "model/datetime.h"
 #include "ocpn_plugin.h"
@@ -59,6 +62,10 @@ wxString toUsrDateTimeFormat(const wxDateTime date_time,
 #ifdef __ANDROID__
   wxString aform = androidGetLocalizedDateTime(options, date_time);
   if (!aform.IsEmpty()) return aform;
+#endif
+#ifdef __OCPN__IOS__
+  wxString iform = ocpnios_LocalizedDateTime(options, date_time);
+  if (!iform.IsEmpty()) return iform;
 #endif
 
   // Define a map for custom format specifiers.

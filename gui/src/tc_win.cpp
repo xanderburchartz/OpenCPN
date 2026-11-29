@@ -37,6 +37,9 @@
 #include "model/cutil.h"
 #include "model/config_vars.h"
 #include "model/gui_vars.h"
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 
 #include "abstract_chart_canv.h"
 #include "chcanv.h"
@@ -812,10 +815,15 @@ void TCWin::PaintChart(wxDC &dc, const wxRect &chartRect) {
               m_graph_rect.y + m_graph_rect.height + (2 * h));
 
   wxString sdate;
+#ifdef __OCPN__IOS__
+  sdate = ocpnios_FormatDate(m_graphday.GetYear(), m_graphday.GetMonth() + 1,
+                             m_graphday.GetDay(), 2);
+#else
   if (g_locale == "en_US")
     sdate = m_graphday.Format("%A %b %d, %Y");
   else
     sdate = m_graphday.Format("%A %d %b %Y");
+#endif
 
   dc.SetFont(*pMFont);
   dc.GetTextExtent(sdate, &w, &h);

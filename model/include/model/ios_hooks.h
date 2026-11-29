@@ -30,10 +30,12 @@
 #include <wx/string.h>
 
 class EventVar;
+struct DateTimeFormatOptions;
 class MyConfig;
 class wxAuiManager;
 class wxCheckBox;
 class wxColour;
+class wxDateTime;
 class wxDC;
 class wxDialog;
 class wxFrame;
@@ -56,10 +58,18 @@ void ocpnios_ApplySchemeColors(wxFrame* frame);
 void ocpnios_ConfigLocaleResetOnce(MyConfig* cfg);
 void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
 wxString ocpnios_DisplayPath(const wxString& path);
+/** A calendar day as the iOS region writes it (order, month and day names),
+ * without a time zone conversion. \a month is 1-12; \a weekday 0 none, 1 short,
+ * 2 long name of the day. */
+wxString ocpnios_FormatDate(int year, int month, int day, int weekday);
 void ocpnios_DrawTtyMessage(wxWindow* win, wxDC& dc, const wxString& ws,
                             int& data_pos, int y, int line_height);
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
 void ocpnios_HideBusyHud();
+/** A date and time in the form the iOS region uses, in the time zone of the
+ * options (or the user setting). An empty string: use the core's own format. */
+wxString ocpnios_LocalizedDateTime(const DateTimeFormatOptions& options,
+                                   const wxDateTime& date_time);
 void ocpnios_MapBundleDataPath(wxString& val);
 void ocpnios_MapContainerChartDir(wxString& dirname, int& nAdjustChartDirs);
 void ocpnios_NetmaskRowLayout(wxPanel* row, wxStaticText* text,
