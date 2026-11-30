@@ -240,6 +240,8 @@ private:
   void SetCompactLayout();
 #endif
   void ReadLocalCatalog();
+  /** Set the text of the two info pages in the current system colours. */
+  void SetInfoPages();
   void FillTreeCtrl(wxJSONValue &data);
   void ApplyRequestConfig(unsigned rs, unsigned it, unsigned tr);
   wxString WriteMail();

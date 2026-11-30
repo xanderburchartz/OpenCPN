@@ -167,6 +167,25 @@ GribRequestSetting::GribRequestSetting(GRIBUICtrlBar &parent)
   m_bTransferSuccess = true;
   m_downloadType = GribDownloadType::NONE;
 
+  SetInfoPages();
+  // The pages carry the colours in their HTML: set them again when the system
+  // colours change (e.g. a switch between light and dark mode).
+  for (wxHtmlWindow *page : {m_htmlWinWorld, m_htmlInfoWin}) {
+    page->Bind(wxEVT_SYS_COLOUR_CHANGED, [this](wxSysColourChangedEvent &ev) {
+      SetInfoPages();
+      ev.Skip();
+    });
+  }
+  ReadLocalCatalog();
+  m_bLocal_source_selected = false;
+  EnableDownloadButtons();
+
+  m_selectedAtmModelIndex = 0;
+  m_selectedWaveModelIndex = 0;
+  InitializeXygribDialog();
+}
+
+void GribRequestSetting::SetInfoPages() {
   auto bg = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW)
                 .GetAsString(wxC2S_HTML_SYNTAX);
   auto fg = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT)
@@ -227,13 +246,6 @@ GribRequestSetting::GribRequestSetting(GRIBUICtrlBar &parent)
         "<p>Collection of local weather models from various sources available "
         "for download over the internet.</p>"
         "</font></body></html>"));
-  ReadLocalCatalog();
-  m_bLocal_source_selected = false;
-  EnableDownloadButtons();
-
-  m_selectedAtmModelIndex = 0;
-  m_selectedWaveModelIndex = 0;
-  InitializeXygribDialog();
 }
 
 GribRequestSetting::~GribRequestSetting() {
