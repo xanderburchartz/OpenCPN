@@ -125,6 +125,9 @@ using CapType = std::bitset<N_INSTRUMENTS>;
 
 wxColour GetColourSchemeBackgroundColour(wxColour co);
 wxColour GetColourSchemeFont(wxColour co);
+class InstrumentProperties;
+/** Colour of the first (DASHN) or second (BLUE3) needle of a dial. */
+wxColour GetNeedleColour(InstrumentProperties *properties, bool second);
 
 class InstrumentProperties {
 public:

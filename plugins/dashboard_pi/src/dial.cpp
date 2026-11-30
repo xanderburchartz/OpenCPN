@@ -467,10 +467,7 @@ void DashboardInstrument_Dial::DrawForeground(wxGCDC* dc) {
   dc->DrawCircle(m_cx, m_cy, m_radius / 8);
 
   dc->SetPen(*wxTRANSPARENT_PEN);
-  if (m_Properties)
-    cl = GetColourSchemeFont(m_Properties->m_Arrow_First_Colour);
-  else
-    GetGlobalColor(_T("DASHN"), &cl);
+  cl = GetNeedleColour(m_Properties, false);
   wxBrush brush;
   brush.SetStyle(wxBRUSHSTYLE_SOLID);
   brush.SetColour(cl);

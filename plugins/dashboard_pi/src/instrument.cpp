@@ -31,6 +31,11 @@
 #include "wx/wx.h"
 #endif  // precompiled headers
 #include <cmath>
+#ifdef __OCPN__IOS__
+#include <algorithm>
+#include <cstring>
+#include <initializer_list>
+#endif
 
 #include "instrument.h"
 
@@ -42,8 +47,45 @@
 // made better.
 extern PI_ColorScheme aktuellColorScheme;
 
+#ifdef __OCPN__IOS__
+// The dashboard colours of OpenCPN's day, dusk and night tables
+// (user_colors.cpp). The plugin API only gives the colour of the current
+// scheme.
+struct IosSchemeColour {
+  const char* name;
+  unsigned char rgb[3][3];  // day, dusk, night
+};
+static const IosSchemeColour kIosSchemeColours[] = {
+    {"DASHB", {{255, 255, 255}, {77, 77, 77}, {0, 0, 0}}},
+    {"DASHL", {{175, 175, 175}, {54, 54, 54}, {20, 20, 20}}},
+    {"DASHN", {{200, 120, 0}, {100, 50, 0}, {17, 80, 56}}},
+    {"BLUE3", {{0, 0, 255}, {0, 0, 128}, {0, 0, 40}}},
+};
+
+// A saved colour that is one of the scheme colours `names` in any scheme is a
+// default: it follows the current scheme. A colour of the user's own stays.
+static bool IosStandardColour(const wxColour& co,
+                              std::initializer_list<const char*> names,
+                              wxColour* current) {
+  if (!co.IsOk()) return false;
+  for (const char* name : names)
+    for (const IosSchemeColour& sc : kIosSchemeColours) {
+      if (strcmp(sc.name, name)) continue;
+      for (const auto& rgb : sc.rgb)
+        if (co.Red() == rgb[0] && co.Green() == rgb[1] && co.Blue() == rgb[2]) {
+          GetGlobalColor(name, current);
+          return true;
+        }
+    }
+  return false;
+}
+#endif
+
 wxColour GetColourSchemeBackgroundColour(wxColour co) {
   wxColour ret_val = co;
+#ifdef __OCPN__IOS__
+  if (IosStandardColour(co, {"DASHB", "DASHL"}, &ret_val)) return ret_val;
+#endif
 #if wxCHECK_VERSION(3, 1, 6)
   unsigned int red = co.GetRed();
   unsigned int Green = co.GetGreen();
@@ -114,6 +156,48 @@ wxColour GetColourSchemeFont(wxColour co) {
       break;
   }
   return ret_val;
+}
+
+wxColour GetNeedleColour(InstrumentProperties* properties, bool second) {
+  const wxColour chosen = properties
+                              ? (second ? properties->m_Arrow_Second_Colour
+                                        : properties->m_Arrow_First_Colour)
+                              : wxColour();
+#ifdef __OCPN__IOS__
+  // Dusk and night: a needle in its standard colour is as bright as the values
+  // (the second one a step lower), so both stay readable on the dark dial.
+  // A saved needle colour that is the standard one of any scheme follows the
+  // current scheme (only here: a font colour may be blue on purpose).
+  wxColour standard;
+  const bool isStandard =
+      !properties ||
+      IosStandardColour(chosen, {second ? "BLUE3" : "DASHN"}, &standard);
+  const bool night = aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_DUSK ||
+                     aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_NIGHT;
+  if (night && isStandard) {
+    const wxColour value =
+        GetColourSchemeFont(properties ? properties->m_DataFont.GetColour()
+                                       : g_pFontData->GetColour());
+    if (!second) return value;
+    // The second needle a clear step below: a grey 39 luminance levels from the
+    // background (DASHB) on the side of the values. The night filter of the iOS
+    // layer stretches luminance between DASHL and the values to the full red;
+    // 39 comes out at about two thirds.
+    auto lum = [](const wxColour& c) {
+      return (c.Red() * 77 + c.Green() * 150 + c.Blue() * 29) >> 8;
+    };
+    wxColour bg;
+    GetGlobalColor("DASHB", &bg);
+    const int b = lum(bg);
+    const int g = std::clamp(lum(value) < b ? b - 39 : b + 39, 0, 255);
+    return wxColour(g, g, g);
+  }
+  if (properties && isStandard) return standard;
+#endif
+  if (properties) return GetColourSchemeFont(chosen);
+  wxColour cl;
+  GetGlobalColor(second ? "BLUE3" : "DASHN", &cl);
+  return cl;
 }
 
 #ifdef __OCPN__IOS__

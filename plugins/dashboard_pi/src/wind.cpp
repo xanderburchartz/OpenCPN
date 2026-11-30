@@ -204,10 +204,7 @@ void DashboardInstrument_AppTrueWindAngle::DrawForeground(wxGCDC* dc) {
 
   /*True Wind*/
   dc->SetPen(*wxTRANSPARENT_PEN);
-  if (m_Properties)
-    cl = GetColourSchemeFont(m_Properties->m_Arrow_Second_Colour);
-  else
-    GetGlobalColor(_T("BLUE3"), &cl);
+  cl = GetNeedleColour(m_Properties, true);
   wxBrush brush2;
   brush2.SetStyle(wxBRUSHSTYLE_SOLID);
   brush2.SetColour(cl);
@@ -244,10 +241,7 @@ void DashboardInstrument_AppTrueWindAngle::DrawForeground(wxGCDC* dc) {
 
   /* Apparent Wind*/
   dc->SetPen(*wxTRANSPARENT_PEN);
-  if (m_Properties)
-    cl = GetColourSchemeFont(m_Properties->m_Arrow_First_Colour);
-  else
-    GetGlobalColor(_T("DASHN"), &cl);
+  cl = GetNeedleColour(m_Properties, false);
   wxBrush brush;
   brush.SetStyle(wxBRUSHSTYLE_SOLID);
   brush.SetColour(cl);
