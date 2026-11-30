@@ -171,7 +171,7 @@ void DashboardInstrument_BaroHistory::DrawWindSpeedScale(wxGCDC* dc) {
   wxString label1, label2, label3, label4, label5;
   wxColour cl;
   int width, height;
-  cl = wxColour(61, 61, 204, 255);
+  cl = GetHistoryLineColour(m_Properties, wxColour(61, 61, 204, 255), false);
   if (m_Properties) {
     dc->SetTextForeground(
         GetColourSchemeFont(m_Properties->m_SmallFont.GetColour()));
@@ -375,7 +375,8 @@ void DashboardInstrument_BaroHistory::DrawForeground(wxGCDC* dc) {
                    m_MaxPress, hour, min, m_TotalMaxPress, m_TotalMinPress),
                m_LeftLegend + 2 + degw, m_TopLineHeight - 2 - labelh);
   pen.SetStyle(wxPENSTYLE_SOLID);
-  pen.SetColour(wxColour(61, 61, 204, 255));  // blue, opaque
+  pen.SetColour(GetHistoryLineColour(m_Properties, wxColour(61, 61, 204, 255),
+                                     false));  // blue, opaque
   pen.SetWidth(3);
   dc->SetPen(pen);
   ratioH = (double)m_DrawAreaRect.height / (double)m_MaxPressScale;

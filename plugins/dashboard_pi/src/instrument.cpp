@@ -158,6 +158,28 @@ wxColour GetColourSchemeFont(wxColour co) {
   return ret_val;
 }
 
+#ifdef __OCPN__IOS__
+// Dusk and night: the colour of the values, or for a second line a clear step
+// below: a grey 39 luminance levels from the background (DASHB) on the side of
+// the values. The night filter of the iOS layer stretches luminance between
+// DASHL and the values to the full red; 39 comes out at about two thirds.
+static wxColour IosNightLineColour(InstrumentProperties* properties,
+                                   bool second) {
+  const wxColour value =
+      GetColourSchemeFont(properties ? properties->m_DataFont.GetColour()
+                                     : g_pFontData->GetColour());
+  if (!second) return value;
+  auto lum = [](const wxColour& c) {
+    return (c.Red() * 77 + c.Green() * 150 + c.Blue() * 29) >> 8;
+  };
+  wxColour bg;
+  GetGlobalColor("DASHB", &bg);
+  const int b = lum(bg);
+  const int g = std::clamp(lum(value) < b ? b - 39 : b + 39, 0, 255);
+  return wxColour(g, g, g);
+}
+#endif
+
 wxColour GetNeedleColour(InstrumentProperties* properties, bool second) {
   const wxColour chosen = properties
                               ? (second ? properties->m_Arrow_Second_Colour
@@ -175,22 +197,7 @@ wxColour GetNeedleColour(InstrumentProperties* properties, bool second) {
   const bool night = aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_DUSK ||
                      aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_NIGHT;
   if (night && isStandard) {
-    const wxColour value =
-        GetColourSchemeFont(properties ? properties->m_DataFont.GetColour()
-                                       : g_pFontData->GetColour());
-    if (!second) return value;
-    // The second needle a clear step below: a grey 39 luminance levels from the
-    // background (DASHB) on the side of the values. The night filter of the iOS
-    // layer stretches luminance between DASHL and the values to the full red;
-    // 39 comes out at about two thirds.
-    auto lum = [](const wxColour& c) {
-      return (c.Red() * 77 + c.Green() * 150 + c.Blue() * 29) >> 8;
-    };
-    wxColour bg;
-    GetGlobalColor("DASHB", &bg);
-    const int b = lum(bg);
-    const int g = std::clamp(lum(value) < b ? b - 39 : b + 39, 0, 255);
-    return wxColour(g, g, g);
+    return IosNightLineColour(properties, second);
   }
   if (properties && isStandard) return standard;
 #endif
@@ -198,6 +205,19 @@ wxColour GetNeedleColour(InstrumentProperties* properties, bool second) {
   wxColour cl;
   GetGlobalColor(second ? "BLUE3" : "DASHN", &cl);
   return cl;
+}
+
+wxColour GetHistoryLineColour(InstrumentProperties* properties,
+                              const wxColour& fixed, bool second) {
+#ifdef __OCPN__IOS__
+  // The history graphs draw fixed red and blue lines, nearly gone at dusk.
+  if (aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_DUSK ||
+      aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_NIGHT) {
+    const wxColour c = IosNightLineColour(properties, second);
+    return wxColour(c.Red(), c.Green(), c.Blue(), fixed.Alpha());
+  }
+#endif
+  return fixed;
 }
 
 #ifdef __OCPN__IOS__

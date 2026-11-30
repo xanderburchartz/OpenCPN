@@ -128,6 +128,10 @@ wxColour GetColourSchemeFont(wxColour co);
 class InstrumentProperties;
 /** Colour of the first (DASHN) or second (BLUE3) needle of a dial. */
 wxColour GetNeedleColour(InstrumentProperties *properties, bool second);
+/** Colour of a line of a history graph: `fixed`, except at dusk and night on
+ * iOS (the values' colour; a step lower for the `second` line). */
+wxColour GetHistoryLineColour(InstrumentProperties *properties,
+                              const wxColour &fixed, bool second);
 
 class InstrumentProperties {
 public:
