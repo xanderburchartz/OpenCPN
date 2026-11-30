@@ -581,8 +581,9 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   // wind direction
   //---------------------------------------------------------------------------------
   dc->SetFont((g_pFontSmall->GetChosenFont()));
-  col = wxColour(204, 41, 41, 255);  // red, opaque Set TWD to DataFonf + Color,
-                                     // TWS to LabelFOnt + Color
+  col = GetHistoryLineColour(m_Properties, wxColour(204, 41, 41, 255),
+                             false);  // red, opaque Set TWD to DataFonf +
+                                      // Color, TWS to LabelFOnt + Color
   if (m_Properties) {
     dc->SetFont(m_Properties->m_SmallFont.GetChosenFont());
     dc->SetTextForeground(
@@ -636,7 +637,8 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   } else {
     if (GetColourSchemeFont(g_pFontData->GetColour()) ==
         GetColourSchemeFont(g_pFontLabel->GetColour()))
-      pen.SetColour(wxColour(204, 41, 41, 96));
+      pen.SetColour(
+          GetHistoryLineColour(m_Properties, wxColour(204, 41, 41, 96), false));
     else {
 #if wxCHECK_VERSION(3, 1, 6)
       unsigned int r = GetColourSchemeFont(g_pFontData->GetColour()).GetRed();
@@ -693,7 +695,8 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   else {
     if (GetColourSchemeFont(g_pFontData->GetColour()) ==
         GetColourSchemeFont(g_pFontLabel->GetColour()))
-      pen.SetColour(wxColour(204, 41, 41, 255));
+      pen.SetColour(GetHistoryLineColour(m_Properties,
+                                         wxColour(204, 41, 41, 255), false));
     else
       pen.SetColour(GetColourSchemeFont(g_pFontData->GetColour()));
   }
@@ -723,7 +726,8 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   //---------------------------------------------------------------------------------
   // wind speed
   //---------------------------------------------------------------------------------
-  col = wxColour(61, 61, 204, 255);  // blue, opaque
+  col = GetHistoryLineColour(m_Properties, wxColour(61, 61, 204, 255),
+                             true);  // blue, opaque
   if (m_Properties) {
     dc->SetFont(m_Properties->m_SmallFont.GetChosenFont());
     dc->SetTextForeground(
@@ -814,7 +818,8 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   } else {
     if (GetColourSchemeFont(g_pFontData->GetColour()) ==
         GetColourSchemeFont(g_pFontLabel->GetColour()))
-      pen.SetColour(wxColour(61, 61, 204, 96));  // blue, transparent
+      pen.SetColour(GetHistoryLineColour(
+          m_Properties, wxColour(61, 61, 204, 96), true));  // blue, transparent
     else {
 #if wxCHECK_VERSION(3, 1, 6)
       unsigned int r = GetColourSchemeFont(g_pFontLabel->GetColour()).GetRed();
@@ -868,7 +873,8 @@ void DashboardInstrument_WindDirHistory::DrawForeground(wxGCDC* dc) {
   else {
     if (GetColourSchemeFont(g_pFontData->GetColour()) ==
         GetColourSchemeFont(g_pFontLabel->GetColour()))
-      pen.SetColour(wxColour(61, 61, 204, 255));  // blue, opaque
+      pen.SetColour(GetHistoryLineColour(
+          m_Properties, wxColour(61, 61, 204, 255), true));  // blue, opaque
     else
       pen.SetColour(GetColourSchemeFont(g_pFontLabel->GetColour()));
   }
