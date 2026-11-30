@@ -132,6 +132,9 @@ wxColour GetNeedleColour(InstrumentProperties *properties, bool second);
  * iOS (the values' colour; a step lower for the `second` line). */
 wxColour GetHistoryLineColour(InstrumentProperties *properties,
                               const wxColour &fixed, bool second);
+/** Colour of the boat in the wind instruments: its outline (DASH2) or its area
+ * (DASH1); dimmed at dusk and night on iOS. */
+wxColour GetBoatColour(bool outline);
 
 class InstrumentProperties {
 public:

@@ -159,6 +159,22 @@ wxColour GetColourSchemeFont(wxColour co) {
 }
 
 #ifdef __OCPN__IOS__
+// A grey `distance` luminance levels from the background (DASHB), on the side
+// of `value`. The night filter of the iOS layer maps luminance by its distance
+// from DASHB: up to DASHL about as it is, from DASHL to the values stretched to
+// the full red.
+static wxColour IosNightGrey(const wxColour& value, int distance) {
+  auto lum = [](const wxColour& c) {
+    return (c.Red() * 77 + c.Green() * 150 + c.Blue() * 29) >> 8;
+  };
+  wxColour bg;
+  GetGlobalColor("DASHB", &bg);
+  const int b = lum(bg);
+  const int g =
+      std::clamp(lum(value) < b ? b - distance : b + distance, 0, 255);
+  return wxColour(g, g, g);
+}
+
 // Dusk and night: the colour of the values, or for a second line a clear step
 // below: a grey 39 luminance levels from the background (DASHB) on the side of
 // the values. The night filter of the iOS layer stretches luminance between
@@ -169,14 +185,7 @@ static wxColour IosNightLineColour(InstrumentProperties* properties,
       GetColourSchemeFont(properties ? properties->m_DataFont.GetColour()
                                      : g_pFontData->GetColour());
   if (!second) return value;
-  auto lum = [](const wxColour& c) {
-    return (c.Red() * 77 + c.Green() * 150 + c.Blue() * 29) >> 8;
-  };
-  wxColour bg;
-  GetGlobalColor("DASHB", &bg);
-  const int b = lum(bg);
-  const int g = std::clamp(lum(value) < b ? b - 39 : b + 39, 0, 255);
-  return wxColour(g, g, g);
+  return IosNightGrey(value, 39);
 }
 #endif
 
@@ -218,6 +227,22 @@ wxColour GetHistoryLineColour(InstrumentProperties* properties,
   }
 #endif
   return fixed;
+}
+
+wxColour GetBoatColour(bool outline) {
+#ifdef __OCPN__IOS__
+  // The boat in the wind instruments was drawn in DASH1, which the night filter
+  // makes as bright as the values: a full red area under the needles. At dusk
+  // and night a dim area with a somewhat brighter outline, both well below the
+  // second needle (distance 39).
+  if (aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_DUSK ||
+      aktuellColorScheme == PI_GLOBAL_COLOR_SCHEME_NIGHT)
+    return IosNightGrey(GetColourSchemeFont(g_pFontData->GetColour()),
+                        outline ? 28 : 12);
+#endif
+  wxColour cl;
+  GetGlobalColor(outline ? "DASH2" : "DASH1", &cl);
+  return cl;
 }
 
 #ifdef __OCPN__IOS__

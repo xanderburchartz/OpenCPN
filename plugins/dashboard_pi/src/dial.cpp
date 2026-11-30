@@ -590,12 +590,10 @@ void DrawCompassRose(wxGCDC* dc, int cx, int cy, int radius, int startangle,
 
 void DrawBoat(wxGCDC* dc, int cx, int cy, int radius) {
   // Now draw the boat
-  wxColour cl;
-  GetGlobalColor(_T("DASH2"), &cl);
-  wxPen* pen = wxThePenList->FindOrCreatePen(cl, 1, wxPENSTYLE_SOLID);
+  wxPen* pen =
+      wxThePenList->FindOrCreatePen(GetBoatColour(true), 1, wxPENSTYLE_SOLID);
   dc->SetPen(*pen);
-  GetGlobalColor(_T("DASH1"), &cl);
-  dc->SetBrush(cl);
+  dc->SetBrush(GetBoatColour(false));
   wxPoint points[7];
 
   /*
