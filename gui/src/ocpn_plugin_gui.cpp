@@ -1005,6 +1005,10 @@ static void PlugInFromRoutePoint(PlugIn_Waypoint* dst,
 }
 
 bool GetSingleWaypoint(wxString GUID, PlugIn_Waypoint* pwaypoint) {
+  // A plugin may ask while the first frames are drawn, before the start-up
+  // timer has made the waypoint manager.
+  if (pWayPointMan == NULL || pwaypoint == NULL) return false;
+
   //  Find the RoutePoint
   RoutePoint* prp = pWayPointMan->FindRoutePointByGUID(GUID);
 
