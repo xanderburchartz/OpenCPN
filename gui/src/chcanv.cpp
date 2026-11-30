@@ -6876,7 +6876,11 @@ void ChartCanvas::ScaleBarDraw(ocpnDC &dc) {
       dist /= 2;
 
     wxString s = wxString::Format("%g ", dist) + getUsrDistanceUnit(unit);
-    wxPen pen1 = wxPen(GetGlobalColor("UBLCK"), 3, wxPENSTYLE_SOLID);
+    wxColour sbc = GetGlobalColor("UBLCK");
+#ifdef __OCPN__IOS__
+    sbc = ocpnios_ScaleBarColour(sbc);  // UBLCK is black in every scheme
+#endif
+    wxPen pen1 = wxPen(sbc, 3, wxPENSTYLE_SOLID);
     double rotation = -VPoint.rotation;
 
     ll_gc_ll(blat, blon, rotation * 180 / PI + 90, fromUsrDistance(dist, unit),
@@ -6896,7 +6900,7 @@ void ChartCanvas::ScaleBarDraw(ocpnDC &dc) {
 
     if (!m_pgridFont) SetupGridFont();
     dc.SetFont(*m_pgridFont);
-    dc.SetTextForeground(GetGlobalColor("UBLCK"));
+    dc.SetTextForeground(sbc);
     int w, h;
     dc.GetTextExtent(s, &w, &h);
     double dpi_factor = 1. / g_BasePlatform->GetDisplayDIPMult(this);
