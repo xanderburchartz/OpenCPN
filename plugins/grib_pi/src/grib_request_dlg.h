@@ -279,6 +279,8 @@ private:
   void SetCompactLayout();
 #endif
   void ReadLocalCatalog();
+  /** Set the text of the two info pages in the current system colours. */
+  void SetInfoPages();
   void ReadWorldModels();
   int FindWorldModel(const wxString &name);
   nlohmann::json m_world_models;  ///< Models from models.json
