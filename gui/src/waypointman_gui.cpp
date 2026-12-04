@@ -488,6 +488,7 @@ void WayPointmanGui::ProcessDefaultIcons(double displayDPmm) {
 void WayPointmanGui::ReloadAllIcons(double displayDPmm) {
   ProcessIcons(g_StyleManager->GetCurrentStyle(), displayDPmm);
 
+  bool bitmaps_dropped = false;
   for (unsigned int i = 0; i < m_waypoint_man.m_pIconArray->GetCount(); i++) {
     MarkIcon *pmi = (MarkIcon *)m_waypoint_man.m_pIconArray->Item(i);
     wxImage dim_image;
@@ -498,6 +499,17 @@ void WayPointmanGui::ReloadAllIcons(double displayDPmm) {
     } else if (m_waypoint_man.m_cs == GLOBAL_COLOR_SCHEME_NIGHT) {
       dim_image = m_waypoint_man.CreateDimImage(pmi->iconImage, .20);
       pmi->iconImage = dim_image;
+    } else {
+      continue;
+    }
+    // ProcessExtendedIcon() already made the bitmap from the undimmed image:
+    // drop it, GetIconBitmap() makes a new one from the dimmed image.
+    if (pmi->piconBitmap) {
+      if (!bitmaps_dropped) m_waypoint_man.m_icon_generation++;
+      bitmaps_dropped = true;
+      delete pmi->piconBitmap;
+      pmi->piconBitmap = NULL;
+      pmi->icon_texture = 0;
     }
   }
   ReloadRoutepointIcons();
