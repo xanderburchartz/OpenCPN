@@ -9447,6 +9447,9 @@ bool ChartCanvas::MouseEventProcessObjects(wxMouseEvent &event) {
               this, _("Use nearby waypoint?"), _("OpenCPN Route Create"),
               (long)wxYES_NO | wxCANCEL | wxYES_DEFAULT);
           m_FinishRouteOnKillFocus = true;
+          // The message box runs an event loop, in which the route may have
+          // been finished or cancelled (e.g. from the chart's context menu).
+          if (!m_routeState || !m_pMouseRoute) return true;
 #else
           dlg_return = wxID_YES;
 #endif
@@ -9522,10 +9525,17 @@ bool ChartCanvas::MouseEventProcessObjects(wxMouseEvent &event) {
           }
         }
 
+        if (!m_routeState || !m_pMouseRoute) {  // finished in a message box
+          undo->CancelUndoableAction(true);
+          return true;
+        }
+
+        bool new_point = false;
         if (NULL == pMousePoint) {  // need a new point
           pMousePoint = new RoutePoint(rlat, rlon, g_default_routepoint_icon,
                                        "", wxEmptyString);
           pMousePoint->SetNameShown(false);
+          new_point = true;
 
           pSelect->AddSelectableRoutePoint(rlat, rlon, pMousePoint);
 
@@ -9564,6 +9574,15 @@ bool ChartCanvas::MouseEventProcessObjects(wxMouseEvent &event) {
             int answer = OCPNMessageBox(this, msg, _("OpenCPN Route Create"),
                                         wxYES_NO | wxNO_DEFAULT);
             m_FinishRouteOnKillFocus = true;
+            if (!m_routeState || !m_pMouseRoute) {  // as above
+              undo->CancelUndoableAction(true);
+              // Not in a route yet; the cancelled undo action does not free it.
+              if (new_point) {
+                pWayPointMan->DestroyWaypoint(pMousePoint, false);
+                delete pMousePoint;
+              }
+              return true;
+            }
 #else
             int answer = wxID_NO;
 #endif
