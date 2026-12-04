@@ -55,7 +55,7 @@ public:
   void EnableDragHandle(bool bEnable);
   int GetIconImageIndex();
   wxBitmap *GetIconBitmap() {
-    if (m_point.m_IconIsDirty) ReLoadIcon();
+    if (IconNeedsReload()) ReLoadIcon();
     return m_point.m_pbmIcon;
   }
 
@@ -65,6 +65,8 @@ public:
 #endif
 
 private:
+  /** True if the cached icon is dirty or from an older icon generation. */
+  bool IconNeedsReload() const;
   wxPoint2DDouble computeDragHandlePoint(ChartCanvas *canvas);
   RoutePoint &m_point;
 };

@@ -328,6 +328,11 @@ public:
   int GetFIconImageListIndex(const wxBitmap *pbm) const;
 
   int GetNumIcons(void) { return m_pIconArray->Count(); }
+  /**
+   * Changes whenever icon bitmaps may have been deleted. A RoutePoint whose
+   * cached icon belongs to an older generation must reload it.
+   */
+  unsigned GetIconGeneration() const { return m_icon_generation; }
   wxString CreateGUID(RoutePoint *pRP);
   RoutePoint *FindWaypointByGuid(const std::string &guid);
   RoutePoint *GetNearbyWaypoint(double lat, double lon, double radius_meters);
@@ -375,6 +380,7 @@ private:
                                       // colorscheme change
   int m_markicon_image_list_base_count;
   ArrayOfMarkIcon *m_pIconArray;
+  unsigned m_icon_generation = 0;
 
   int m_nGUID;
   double m_iconListScale;

@@ -558,7 +558,9 @@ private:
    * Name of the waypoint.
    */
   wxString m_MarkName;
-  wxBitmap *m_pbmIcon;
+  wxBitmap *m_pbmIcon = nullptr;
+  /** WayPointman icon generation m_pbmIcon belongs to, see ReLoadIcon(). */
+  unsigned m_icon_generation = 0;
   wxString m_IconName;
 
   void *m_SelectNode;

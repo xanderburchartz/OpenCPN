@@ -1139,6 +1139,8 @@ wxBitmap *WayPointman::GetIconBitmap(const wxString &icon_key) const {
   MarkIcon *pmi = NULL;
   unsigned int i;
 
+  if (m_pIconArray->IsEmpty()) return NULL;
+
   for (i = 0; i < m_pIconArray->GetCount(); i++) {
     pmi = (MarkIcon *)m_pIconArray->Item(i);
     if (pmi->icon_name.IsSameAs(icon_key)) break;

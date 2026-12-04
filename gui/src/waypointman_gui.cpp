@@ -136,6 +136,7 @@ MarkIcon *WayPointmanGui::ProcessIcon(wxImage image, const wxString &key,
     pmi = (MarkIcon *)m_waypoint_man.m_pIconArray->Item(i);
     if (pmi->icon_name.IsSameAs(key)) {
       newIcon = false;
+      m_waypoint_man.m_icon_generation++;
       delete pmi->piconBitmap;
       break;
     }
@@ -165,6 +166,9 @@ MarkIcon *WayPointmanGui::ProcessIcon(wxImage image, const wxString &key,
 }
 
 void WayPointmanGui::ProcessIcons(ocpnStyle::Style *style, double displayDPmm) {
+  // Cached RoutePoint icons become invalid now, and again once the new set
+  // is complete (a paint in between may cache an icon of the partial set).
+  m_waypoint_man.m_icon_generation++;
   for (unsigned int i = 0; i < m_waypoint_man.m_pIconArray->GetCount(); i++) {
     MarkIcon *pmi = (MarkIcon *)m_waypoint_man.m_pIconArray->Item(i);
     delete pmi->piconBitmap;
@@ -200,6 +204,7 @@ void WayPointmanGui::ProcessIcons(ocpnStyle::Style *style, double displayDPmm) {
   m_waypoint_man.m_bitmapSizeForList = wxMax(w, h);
   m_waypoint_man.m_bitmapSizeForList =
       wxMin(100, m_waypoint_man.m_bitmapSizeForList);
+  m_waypoint_man.m_icon_generation++;
 }
 
 void WayPointmanGui::ProcessDefaultIcons(double displayDPmm) {
@@ -561,6 +566,7 @@ MarkIcon *WayPointmanGui::ProcessLegacyIcon(wxString fileName,
     pmi = (MarkIcon *)m_waypoint_man.m_pLegacyIconArray->Item(i);
     if (pmi->icon_name.IsSameAs(key)) {
       newIcon = false;
+      m_waypoint_man.m_icon_generation++;
       delete pmi->piconBitmap;
       break;
     }
@@ -596,6 +602,7 @@ MarkIcon *WayPointmanGui::ProcessExtendedIcon(wxImage &image,
     pmi = (MarkIcon *)m_waypoint_man.m_pExtendedIconArray->Item(i);
     if (pmi->icon_name.IsSameAs(key)) {
       newIcon = false;
+      m_waypoint_man.m_icon_generation++;
       delete pmi->piconBitmap;
       break;
     }

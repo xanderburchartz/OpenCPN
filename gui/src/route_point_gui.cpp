@@ -86,12 +86,13 @@ void RoutePointGui::Draw(ocpnDC &dc, ChartCanvas *canvas, wxPoint *rpn,
     pen = g_pRouteMan->GetRoutePointPen();
 
   //  Substitue icon?
-  if (m_point.m_IconIsDirty) ReLoadIcon();
+  if (IconNeedsReload()) ReLoadIcon();
   wxBitmap *pbm;
   if ((m_point.m_bIsActive) && (m_point.m_IconName != "mob"))
     pbm = pWayPointMan->GetIconBitmap("activepoint");
   else
     pbm = m_point.m_pbmIcon;
+  if (!pbm) return;
 
   wxBitmap *pbms = NULL;
   if ((g_MarkScaleFactorExp > 1.0) && !m_point.m_bPreScaled) {
@@ -274,7 +275,7 @@ void RoutePointGui::DrawGL(ViewPort &vp, ChartCanvas *canvas, ocpnDC &dc,
   if (r.x == INVALID_COORD) return;
 
   //    Substitute icon?
-  if (m_point.m_IconIsDirty) ReLoadIcon();
+  if (IconNeedsReload()) ReLoadIcon();
   wxBitmap *pbm;
   if ((m_point.m_bIsActive) && (m_point.m_IconName != "mob"))
     pbm = pWayPointMan->GetIconBitmap("activepoint");
@@ -791,7 +792,7 @@ void RoutePointGui::EnableDragHandle(bool bEnable) {
                               wxFileName::GetPathSeparator();
 
       m_point.m_dragIcon = LoadSVG(UserIconPath + "DragHandle.svg", bm_size,
-                                   bm_size, m_point.m_pbmIcon);
+                                   bm_size, GetIconBitmap());
 
       // build a texture
 #ifdef ocpnUSE_GL
@@ -856,6 +857,13 @@ void RoutePointGui::EnableDragHandle(bool bEnable) {
   }
 }
 
+bool RoutePointGui::IconNeedsReload() const {
+  if (m_point.m_IconIsDirty) return true;
+  // The icon bitmap may have been deleted since it was cached.
+  return pWayPointMan &&
+         m_point.m_icon_generation != pWayPointMan->GetIconGeneration();
+}
+
 void RoutePointGui::ReLoadIcon() {
   if (!pWayPointMan) return;
   bool icon_exists = pWayPointMan->DoesIconExist(m_point.m_IconName);
@@ -889,6 +897,7 @@ void RoutePointGui::ReLoadIcon() {
   }
 
   m_point.m_pbmIcon = pWayPointMan->GetIconBitmap(iconUse);
+  m_point.m_icon_generation = pWayPointMan->GetIconGeneration();
   m_point.m_bPreScaled = pWayPointMan->GetIconPrescaled(iconUse);
 
 #ifdef ocpnUSE_GL
