@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <limits>
 #include <unordered_map>
+#include <unordered_set>
 #include <stdio.h>
 
 // For compilers that support precompilation, includes "wx.h".
@@ -4805,6 +4806,49 @@ void cm93compchart::SetVPParms(const ViewPort &vpt) {
   }
 }
 
+//    Answer whether a cell of the given scale is present anywhere in the
+//    viewport, not only at its centre. With a partial CM93 set the centre may
+//    lie in a gap while cells are on screen; those cells should still be drawn.
+//    The viewport is sampled on a grid no coarser than the cell size, capped
+//    to keep the number of directory scans small; each cell is looked up once.
+static bool IsCM93CellPresentInVP(wxString &prefix, const ViewPort &vpt,
+                                  int cmscale) {
+  if (Is_CM93Cell_Present(prefix, vpt.clat, vpt.clon, cmscale)) return true;
+
+  // Cell size in degrees and scale for scales Z, A, B, C, D, E, F, G
+  static const double cell_deg[] = {40., 20.,     10.,     4.,
+                                    1.,  1. / 3., 1. / 3., 1. / 3.};
+  static const int cell_scale[] = {20000000, 3000000, 1000000, 200000,
+                                   100000,   50000,   20000,   7500};
+  const int max_steps = 8;
+
+  ViewPort vp = vpt;  // GetBBox() is not const
+  const LLBBox &box = vp.GetBBox();
+  double lat0 = wxMax(box.GetMinLat(), -80.);
+  double lat1 = wxMin(box.GetMaxLat(), 80.);
+  double lon0 = box.GetMinLon();
+  double lon1 = box.GetMaxLon();
+  if (!(lat1 > lat0) || !(lon1 > lon0)) return false;
+
+  const int is = wxMax(0, wxMin(cmscale, 7));
+  double cell = cell_deg[is];
+  int nlat = wxMax(1, wxMin(max_steps, (int)ceil((lat1 - lat0) / cell)));
+  int nlon = wxMax(1, wxMin(max_steps, (int)ceil((lon1 - lon0) / cell)));
+
+  std::unordered_set<int> seen;
+  seen.insert(Get_CM93_CellIndex(vpt.clat, vpt.clon, cell_scale[is]));
+  for (int i = 0; i <= nlat; i++) {
+    double lat = lat0 + (lat1 - lat0) * i / nlat;
+    for (int j = 0; j <= nlon; j++) {
+      double lon = lon0 + (lon1 - lon0) * j / nlon;
+      if (!seen.insert(Get_CM93_CellIndex(lat, lon, cell_scale[is])).second)
+        continue;
+      if (Is_CM93Cell_Present(prefix, lat, lon, cmscale)) return true;
+    }
+  }
+  return false;
+}
+
 int cm93compchart::PrepareChartScale(const ViewPort &vpt, int cmscale,
                                      bool bOZ_protect) {
   if (g_bDebugCM93)
@@ -4818,10 +4862,17 @@ int cm93compchart::PrepareChartScale(const ViewPort &vpt, int cmscale,
   while (!cellscale_is_useable) {
     //    Open the proper scale chart, if not already open
     while (NULL == m_pcm93chart_array[cmscale]) {
-      if (Is_CM93Cell_Present(m_prefixComposite, vpt.clat, vpt.clon, cmscale)) {
+      // In a full screen quilt the cells on screen are drawn even if the
+      // centre lies in a gap of a partial database; otherwise the centre
+      // decides, as the M_COVR check below does.
+      bool present =
+          vpt.b_quilt && vpt.b_FullScreenQuilt
+              ? IsCM93CellPresentInVP(m_prefixComposite, vpt, cmscale)
+              : Is_CM93Cell_Present(m_prefixComposite, vpt.clat, vpt.clon,
+                                    cmscale);
+      if (present) {
         if (g_bDebugCM93)
-          printf(" chart %c at VP clat/clon is present\n",
-                 (char)('A' + cmscale - 1));
+          printf(" chart %c in VP is present\n", (char)('A' + cmscale - 1));
 
         m_pcm93chart_array[cmscale] = new cm93chart();
 
