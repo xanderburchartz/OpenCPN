@@ -24,6 +24,8 @@
 #include <algorithm>
 
 #include <wx/wxprec.h>
+#include <wx/dir.h>
+#include <wx/filename.h>
 #include <wx/list.h>
 #include <wx/listimpl.cpp>
 
@@ -92,6 +94,59 @@ static int CompareQuiltCandidateScales(QuiltCandidate *qc1,
   return CompareScales(qc1->dbIndex, qc2->dbIndex);
 }
 
+// The area a CM93 database covers, from the cell blocks it has. A block is a
+// directory named after its south west corner ("03900060": lat 40, lon 20, both
+// in thirds of a degree, lat offset by 270) holding cells of 20 x 20 degrees
+// and less, except the world scale (Z), whose cells are 40 x 40 degrees. A
+// database with only some blocks (a partial download) would otherwise claim the
+// whole world, and the areas without cells showed the empty background instead
+// of the world chart. Empty when no block is found.
+static LLRegion GetCM93Coverage(const wxString &path) {
+  wxString root = path;
+  if (!wxDir::Exists(root)) {
+    // The path of a cell file: the root is two directories up.
+    wxFileName fn(path);
+    fn.RemoveLastDir();
+    fn.RemoveLastDir();
+    root = fn.GetPath();
+  }
+  LLRegion coverage;
+  wxDir dir(root);
+  if (!dir.IsOpened()) return coverage;
+  // A rectangle from lon0 to lon1 in 0..360, split at 180 for LLRegion.
+  auto add = [&coverage](double lat0, double lat1, double lon0, double lon1) {
+    lat1 = std::min(lat1, 80.);
+    if (lon0 < 180 && lon1 > 180) {
+      coverage.Union(LLRegion(lat0, lon0, lat1, 180));
+      coverage.Union(LLRegion(lat0, -180, lat1, lon1 - 360));
+    } else if (lon0 >= 180) {
+      coverage.Union(LLRegion(lat0, lon0 - 360, lat1, lon1 - 360));
+    } else {
+      coverage.Union(LLRegion(lat0, lon0, lat1, lon1));
+    }
+  };
+  wxString name;
+  for (bool more = dir.GetFirst(&name, wxEmptyString, wxDIR_DIRS); more;
+       more = dir.GetNext(&name)) {
+    long ilat, ilon;
+    if (name.length() != 8 || !name.Left(4).ToLong(&ilat) ||
+        !name.Mid(4).ToLong(&ilon) || (ilat - 30) % 60 || ilon % 60 ||
+        ilat < 30 || ilat > 450 || ilon < 0 || ilon > 1020)
+      continue;
+    const double lat = (ilat - 270) / 3., lon = ilon / 3.;
+    add(lat, lat + 20, lon, lon + 20);
+    // Z cells sit only in the blocks on their 40 degree corners, as in
+    // Is_CM93Cell_Present(); the directory name may be in either case.
+    if ((ilat - 30) % 120 == 0 && ilon % 120 == 0) {
+      wxString block = root + wxFileName::GetPathSeparator() + name +
+                       wxFileName::GetPathSeparator();
+      if (wxDir::Exists(block + "Z") || wxDir::Exists(block + "z"))
+        add(lat, lat + 40, lon, lon + 40);
+    }
+  }
+  return coverage;
+}
+
 const LLRegion &QuiltCandidate::GetCandidateRegion() {
   const ChartTableEntry &cte = ChartData->GetChartTableEntry(dbIndex);
   LLRegion &candidate_region =
@@ -104,8 +159,11 @@ const LLRegion &QuiltCandidate::GetCandidateRegion() {
   // for cm93 charts use their valid canvas region (should this apply to all
   // vector charts?)
   if (ChartData->GetDBChartType(dbIndex) == CHART_TYPE_CM93COMP) {
-    double cm93_ll_bounds[8] = {-80, -180, -80, 180, 80, 180, 80, -180};
-    candidate_region = LLRegion(4, cm93_ll_bounds);
+    candidate_region = GetCM93Coverage(cte.GetFullSystemPath());
+    if (candidate_region.Empty()) {
+      double cm93_ll_bounds[8] = {-80, -180, -80, 180, 80, 180, 80, -180};
+      candidate_region = LLRegion(4, cm93_ll_bounds);
+    }
     return candidate_region;
   }
 
