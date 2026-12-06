@@ -853,7 +853,16 @@ wxPoint Piano::GetKeyOrigin(int key_index) {
 bool Piano::MouseEvent(wxMouseEvent &event) {
   int x, y;
   event.GetPosition(&x, &y);
-#if defined(__WXOSX__) || defined(__OCPN__IOS__)  // iOS: Retina like macOS
+#if defined(__OCPN__IOS__)
+  // iOS: the keys are in physical pixels (GetHeight(), FormatKeys()), the
+  // touches in points. OCPN_GetDisplayContentScaleFactor() is 1 on wxQt, so
+  // scale by the canvas content scale factor instead.
+  if (g_bopengl) {
+    const double sf = m_parentCanvas->GetContentScaleFactor();
+    x *= sf;
+    y *= sf;
+  }
+#elif defined(__WXOSX__)
   if (g_bopengl) {
     x *= OCPN_GetDisplayContentScaleFactor();
     y *= OCPN_GetDisplayContentScaleFactor();
