@@ -14880,6 +14880,15 @@ void ChartCanvas::HandlePianoRollover(
 
   if (ChartData->IsBusy()) return;
 
+#ifdef __OCPN__IOS__
+  // iOS: a long press on a key shows the chart information in an iOS sheet
+  // or popover (app layer) instead of the desktop info window.
+  if (selected_index >= 0) {
+    ocpnios_ChartBarInfo(this, selected_index, selected_dbIndex_array, scale);
+    return;
+  }
+#endif
+
   wxPoint key_location = m_Piano->GetKeyOrigin(selected_index);
 
   if (!GetQuiltMode()) {

@@ -29,6 +29,9 @@
 
 #include <wx/string.h>
 
+#include <vector>
+
+class ChartCanvas;
 struct DateTimeFormatOptions;
 class MyConfig;
 class wxAuiManager;
@@ -57,6 +60,8 @@ void ocpnios_AddAlertTitle(wxDialog* dlg, wxSizer* topsizer,
 void ocpnios_AddSourceButtons(wxWindow* panel, wxSizer* vbox,
                               obs::EventVar& evt_add_connection);
 void ocpnios_ApplySchemeColors(wxFrame* frame);
+void ocpnios_ChartBarInfo(ChartCanvas* cc, int key,
+                          const std::vector<int>& db_indexes, int scale);
 void ocpnios_ConfigLocaleResetOnce(MyConfig* cfg);
 void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
 void ocpnios_ConnEditLayout(wxWindow* edit_panel);
