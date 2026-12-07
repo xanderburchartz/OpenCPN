@@ -1478,8 +1478,12 @@ bool ChartDatabase::Read(const wxString &filePath) {
 #ifdef __OCPN__IOS__
     // iOS: the app's data container gets a new path on reinstall. A chart
     // database with a directory that no longer exists refers to charts at the
-    // old path; rebuild it from the (restored) config in that case.
-    if (!wxDirExists(dir.BeforeFirst('^'))) {
+    // old path; rebuild it from the (restored) config in that case. Only for a
+    // directory in an app container other than this one: a folder elsewhere
+    // that is away for now (renamed, unmounted) keeps its charts.
+    const wxString dirPath = dir.BeforeFirst('^');
+    if (!wxDirExists(dirPath) && dirPath.Contains("/Data/Application/") &&
+        !dirPath.StartsWith(wxGetHomeDir())) {
       wxLogMessage(
           "Chartdb: chart directory no longer exists, rebuilding "
           "database");
