@@ -4746,6 +4746,14 @@ double scale_breaks[] = {
 
 int cm93compchart::GetCMScaleFromVP(const ViewPort &vpt) {
   double scale_mpp = 3000 / vpt.view_scale_ppm;
+#ifdef __OCPN__IOS__
+  // Phone and tablet pixels are much smaller than desktop pixels: 3000 of them
+  // cover less of the chart, and a finer CM93 scale was chosen than on the
+  // desktop at the same chart scale. Use the true chart scale instead, with
+  // 3000 desktop pixels taken as 0.5 m (about 6000 pixels per metre, as
+  // OpenCPN 5.14.2 on macOS uses).
+  if (vpt.chart_scale > 0) scale_mpp = vpt.chart_scale * 0.5;
+#endif
 
   double scale_mpp_adj = scale_mpp;
 
