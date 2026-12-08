@@ -481,6 +481,20 @@ void Piano::DrawGLSL(int off) {
 
   glDisable(GL_BLEND);
 
+#ifdef __OCPN__IOS__
+  // iOS: a short text in each key (the chart type, optionally its scale),
+  // chosen and drawn by the app.
+  for (int i = 0; i < nKeys; i++)
+    ocpnios_ChartBarKeyText(m_parentCanvas->GetglCanvas()->m_gldc, KeyRect[i],
+                            off, m_composite_array[i].chart_family,
+                            m_composite_array[i].chart_type,
+                            m_composite_array[i].chart_scale,
+                            IsAnyActiveChartInPianoKeyElement(
+                                m_composite_array[i]),
+                            IsAllEclipsedChartInPianoKeyElement(
+                                m_composite_array[i]));
+#endif
+
   // draw the bitmaps, if any
   if (GetPianoMode() == PIANO_MODE_LEGACY) {
     vc = tc = 0;
@@ -991,6 +1005,9 @@ int Piano::GetHeight() {
     height = wxMax(height, 10);
   }
   height *= g_Platform->GetDisplayDensityFactor();
+#ifdef __OCPN__IOS__
+  height = ocpnios_ChartBarKeyHeight(height);  // room for a second text line
+#endif
   height += BarInsetBottom(m_parentCanvas);
 
 #ifdef __ANDROID__

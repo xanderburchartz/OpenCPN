@@ -36,6 +36,7 @@ class LLRegion;
 struct DateTimeFormatOptions;
 class MyConfig;
 class ViewPort;
+class ocpnDC;
 class wxAuiManager;
 class wxCheckBox;
 class wxColour;
@@ -45,6 +46,7 @@ class wxDialog;
 class wxFrame;
 class wxGridCellRenderer;
 class wxPanel;
+class wxRect;
 class wxScrolledWindow;
 class wxSizer;
 class wxSizerFlags;
@@ -64,6 +66,9 @@ void ocpnios_AddSourceButtons(wxWindow* panel, wxSizer* vbox,
 void ocpnios_ApplySchemeColors(wxFrame* frame);
 void ocpnios_ChartBarInfo(ChartCanvas* cc, int key,
                           const std::vector<int>& db_indexes, int scale);
+void ocpnios_ChartBarKeyText(ocpnDC& dc, const wxRect& key, int y, int family,
+                             int type, int scale, bool active,
+                             bool eclipsed);
 void ocpnios_ConfigLocaleResetOnce(MyConfig* cfg);
 void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
 void ocpnios_ConnEditLayout(wxWindow* edit_panel);
@@ -94,6 +99,7 @@ void ocpnios_OnStartupDone();
 /** Height of the home indicator strip under the chart bar, in canvas pixels
  * (the chart itself runs under it to the screen edge). */
 int ocpnios_ChartBarInsetBottom(wxWindow* canvas);
+int ocpnios_ChartBarKeyHeight(int height);
 int ocpnios_OverlayInsetLeft(wxWindow* canvas, int top, int bottom);
 int ocpnios_OverlayInsetRight(wxWindow* canvas, int top, int bottom);
 wxColour ocpnios_PluginCardBg();
