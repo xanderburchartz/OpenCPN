@@ -32,8 +32,10 @@
 #include <vector>
 
 class ChartCanvas;
+class LLRegion;
 struct DateTimeFormatOptions;
 class MyConfig;
+class ViewPort;
 class wxAuiManager;
 class wxCheckBox;
 class wxColour;
@@ -80,6 +82,9 @@ wxString ocpnios_LocalizedDateTime(const DateTimeFormatOptions& options,
                                    const wxDateTime& date_time);
 void ocpnios_MapBundleDataPath(wxString& val);
 void ocpnios_MapContainerChartDir(wxString& dirname, int& nAdjustChartDirs);
+/** MBTiles: take the area that vector charts cover in \a vp out of \a region,
+ * so the MBTiles show only where there is no vector chart. */
+void ocpnios_MbTilesClip(const ViewPort& vp, LLRegion& region);
 void ocpnios_NetmaskRowLayout(wxPanel* row, wxStaticText* text,
                               wxSpinCtrl* spin, const wxSizerFlags& flags);
 wxGridCellRenderer* ocpnios_NewSwitchCellRenderer();

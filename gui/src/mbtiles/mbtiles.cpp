@@ -49,6 +49,9 @@
 #include "gl_chart_canvas.h"
 #include "navutil.h"
 #include "top_frame.h"
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 
 #ifdef ocpnUSE_GL
 #include "shaders.h"
@@ -866,12 +869,14 @@ bool ChartMbTiles::RenderRegionViewOnGL(const wxGLContext& glc,
   LLRegion screenLLRegion = vp.GetLLRegion(screen_region);
   LLBBox screenBox = screenLLRegion.GetBox();
 
-  if ((m_lon_max - m_lon_min) > 180) {  // big chart
-    LLRegion valid_region = m_min_zoom_region;
+  LLRegion valid_region = m_min_zoom_region;
+  if ((m_lon_max - m_lon_min) > 180)  // big chart
     valid_region.Intersect(screenLLRegion);
-    glChartCanvas::SetClipRegion(vp, valid_region);
-  } else
-    glChartCanvas::SetClipRegion(vp, m_min_zoom_region);
+#ifdef __OCPN__IOS__
+  // iOS: the app layer takes out the area of the vector charts in view.
+  ocpnios_MbTilesClip(vp, valid_region);
+#endif
+  glChartCanvas::SetClipRegion(vp, valid_region);
 
   /* setup opengl parameters */
   glEnable(GL_TEXTURE_2D);
