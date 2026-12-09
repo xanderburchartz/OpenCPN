@@ -873,8 +873,10 @@ bool ChartMbTiles::RenderRegionViewOnGL(const wxGLContext& glc,
   if ((m_lon_max - m_lon_min) > 180)  // big chart
     valid_region.Intersect(screenLLRegion);
 #ifdef __OCPN__IOS__
-  // iOS: the app layer takes out the area of the vector charts in view.
-  ocpnios_MbTilesClip(vp, valid_region);
+  // iOS: the app layer takes out the area of the vector charts in view. An
+  // overlay (e.g. sea marks) is meant to lie on top of them and keeps its area.
+  if (m_tile_type != MbTilesType::OVERLAY)
+    ocpnios_MbTilesClip(vp, valid_region);
 #endif
   glChartCanvas::SetClipRegion(vp, valid_region);
 
