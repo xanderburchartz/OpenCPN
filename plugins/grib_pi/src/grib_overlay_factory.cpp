@@ -2459,18 +2459,30 @@ void GRIBOverlayFactory::DrawProjectedPosition(int x, int y) {
   }
 }
 
+#ifdef __OCPN__IOS__
+// app/ios: the app floats boxes (speed and course) over the chart, so the
+// message moves up above them, and takes the red of the dusk and night colour
+// schemes.
+int ocpnios_CanvasLabelTop(wxWindow *canvas, int top, int width, int height);
+wxColour ocpnios_MessageBarColour(const wxColour &colour);
+#endif
+
 void GRIBOverlayFactory::DrawMessageWindow(wxString msg, int x, int y,
                                            wxFont *mfont) {
   if (msg.empty()) return;
 
   int ScaleBare_H = 30;  // futur : get the position/size from API?
+  wxColour back_colour(243, 229, 47);
+#ifdef __OCPN__IOS__
+  back_colour = ocpnios_MessageBarColour(back_colour);
+#endif
 
   if (m_pdc) {
     wxDC &dc = *m_pdc;
     dc.SetFont(*mfont);
     dc.SetPen(*wxTRANSPARENT_PEN);
 
-    dc.SetBrush(wxColour(243, 229, 47));
+    dc.SetBrush(back_colour);
     int w, h;
     dc.GetMultiLineTextExtent(msg, &w, &h);
     h += 2;
@@ -2478,6 +2490,9 @@ void GRIBOverlayFactory::DrawMessageWindow(wxString msg, int x, int y,
 
     int label_offset = 10;
     int wdraw = w + (label_offset * 2);
+#ifdef __OCPN__IOS__
+    yp = ocpnios_CanvasLabelTop(GetOCPNCanvasWindow(), yp, wdraw, h);
+#endif
     dc.DrawRectangle(0, yp, wdraw, h);
     dc.DrawLabel(msg, wxRect(label_offset, yp, wdraw, h),
                  wxALIGN_LEFT | wxALIGN_CENTRE_VERTICAL);
@@ -2486,7 +2501,7 @@ void GRIBOverlayFactory::DrawMessageWindow(wxString msg, int x, int y,
       m_oDC->SetFont(*mfont);
       m_oDC->SetPen(*wxTRANSPARENT_PEN);
 
-      m_oDC->SetBrush(wxColour(243, 229, 47));
+      m_oDC->SetBrush(back_colour);
       int w, h;
       m_oDC->GetTextExtent(msg, &w, &h);
       h += 2;
@@ -2496,6 +2511,14 @@ void GRIBOverlayFactory::DrawMessageWindow(wxString msg, int x, int y,
       wdraw *= g_ContentScaleFactor;
       h *= g_ContentScaleFactor;
       int yp = y - (ScaleBare_H + GetChartbarHeight() + h);
+#ifdef __OCPN__IOS__
+      // The canvas works in physical pixels here, the app in points.
+      if (g_ContentScaleFactor > 0)
+        yp = ocpnios_CanvasLabelTop(
+                 GetOCPNCanvasWindow(), yp / g_ContentScaleFactor,
+                 wdraw / g_ContentScaleFactor, h / g_ContentScaleFactor) *
+             g_ContentScaleFactor;
+#endif
 
       m_oDC->DrawRectangle(0, yp, wdraw, h);
       m_oDC->DrawText(msg, label_offset, yp);
