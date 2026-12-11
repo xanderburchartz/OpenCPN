@@ -113,18 +113,10 @@ static LLRegion GetCM93Coverage(const wxString &path) {
   LLRegion coverage;
   wxDir dir(root);
   if (!dir.IsOpened()) return coverage;
-  // A rectangle from lon0 to lon1 in 0..360, split at 180 for LLRegion.
-  auto add = [&coverage](double lat0, double lat1, double lon0, double lon1) {
-    lat1 = std::min(lat1, 80.);
-    if (lon0 < 180 && lon1 > 180) {
-      coverage.Union(LLRegion(lat0, lon0, lat1, 180));
-      coverage.Union(LLRegion(lat0, -180, lat1, lon1 - 360));
-    } else if (lon0 >= 180) {
-      coverage.Union(LLRegion(lat0, lon0 - 360, lat1, lon1 - 360));
-    } else {
-      coverage.Union(LLRegion(lat0, lon0, lat1, lon1));
-    }
-  };
+  // The blocks on a grid of 20 x 20 degrees: 8 rows from 80 S, 18 columns
+  // from 0 E.
+  const int kRows = 8, kCols = 18;
+  bool block[kRows][kCols] = {};
   wxString name;
   for (bool more = dir.GetFirst(&name, wxEmptyString, wxDIR_DIRS); more;
        more = dir.GetNext(&name)) {
@@ -133,15 +125,36 @@ static LLRegion GetCM93Coverage(const wxString &path) {
         !name.Mid(4).ToLong(&ilon) || (ilat - 30) % 60 || ilon % 60 ||
         ilat < 30 || ilat > 450 || ilon < 0 || ilon > 1020)
       continue;
-    const double lat = (ilat - 270) / 3., lon = ilon / 3.;
-    add(lat, lat + 20, lon, lon + 20);
+    const int row = (ilat - 30) / 60, col = ilon / 60;
+    block[row][col] = true;
     // Z cells sit only in the blocks on their 40 degree corners, as in
     // Is_CM93Cell_Present(); the directory name may be in either case.
     if ((ilat - 30) % 120 == 0 && ilon % 120 == 0) {
-      wxString block = root + wxFileName::GetPathSeparator() + name +
-                       wxFileName::GetPathSeparator();
-      if (wxDir::Exists(block + "Z") || wxDir::Exists(block + "z"))
-        add(lat, lat + 40, lon, lon + 40);
+      wxString zdir = root + wxFileName::GetPathSeparator() + name +
+                      wxFileName::GetPathSeparator();
+      if (wxDir::Exists(zdir + "Z") || wxDir::Exists(zdir + "z"))
+        for (int r = row; r < std::min(row + 2, kRows); r++)
+          for (int c = col; c < col + 2; c++) block[r][c % kCols] = true;
+    }
+  }
+  // One rectangle per run of blocks in a row, split at 180 degrees. The
+  // rectangles do not overlap, so they are added as separate contours: a
+  // union of many rectangles through the GLU tessellator lost parts of the
+  // region on iOS (OpenGL ES build), and CM93 then drew nothing there.
+  for (int row = 0; row < kRows; row++) {
+    const double lat0 = -80. + 20. * row, lat1 = lat0 + 20.;
+    for (int col = 0; col < kCols;) {
+      if (!block[row][col]) {
+        col++;
+        continue;
+      }
+      int end = col;
+      while (end < kCols && block[row][end] && (end == col || end != 9)) end++;
+      double lon0 = 20. * col, lon1 = 20. * end;
+      if (lon0 >= 180) lon0 -= 360, lon1 -= 360;
+      LLRegion rect(lat0, lon0, lat1, lon1);
+      for (auto &c : rect.contours) coverage.contours.push_back(c);
+      col = end;
     }
   }
   return coverage;
