@@ -6917,9 +6917,21 @@ void options::SetInitialSettings() {
 
 void options::resetMarStdList(bool bsetConfig, bool bsetStd) {
   if (ps57CtlListBox) {
+#ifdef __OCPN__IOS__
+    // iOS: the list already holds these objects when Options opens again; only
+    // their checks change. Making the check boxes again cost about 0.5 s per
+    // opening, as iOS styles each one anew.
+    const bool reuse =
+        ps57CtlListBox->GetCount() == ps52plib->pOBJLArray->GetCount() &&
+        marinersStdXref.size() == ps57CtlListBox->GetCount();
+#else
+    const bool reuse = false;
+#endif
     //    S52 Primary Filters
-    ps57CtlListBox->Clear();
-    marinersStdXref.clear();
+    if (!reuse) {
+      ps57CtlListBox->Clear();
+      marinersStdXref.clear();
+    }
 
     ps57CtlListBox->Freeze();
 
@@ -6953,10 +6965,15 @@ void options::resetMarStdList(bool bsetConfig, bool bsetStd) {
       // The ListBox control will insert entries in sorted order, which means
       // we need to
       // keep track of already inserted items that gets pushed down the line.
-      int newpos = ps57CtlListBox->Append(item, benable, false);
-      marinersStdXref.push_back(newpos);
-      for (size_t i = 0; i < iPtr; i++) {
-        if (marinersStdXref[i] >= newpos) marinersStdXref[i]++;
+      int newpos;
+      if (reuse) {
+        newpos = marinersStdXref[iPtr];
+      } else {
+        newpos = ps57CtlListBox->Append(item, benable, false);
+        marinersStdXref.push_back(newpos);
+        for (size_t i = 0; i < iPtr; i++) {
+          if (marinersStdXref[i] >= newpos) marinersStdXref[i]++;
+        }
       }
 
       bool bviz = 0;
@@ -6973,6 +6990,7 @@ void options::resetMarStdList(bool bsetConfig, bool bsetStd) {
       ps57CtlListBox->Check(newpos, bviz);
     }
     ps57CtlListBox->Thaw();
+    if (reuse) return;
 
     // Deferred layout instead of after every appended checkbox
     ps57CtlListBox->RunLayout();
