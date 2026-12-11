@@ -934,7 +934,16 @@ void MyFrame::ReloadAllVP() {
   }
 }
 
+#ifdef __OCPN__IOS__
+// iOS: the scheme last applied by SetAndApplyColorScheme(), so that
+// ProcessOptionsDialog() can skip applying it again unchanged.
+static ColorScheme s_applied_color_scheme = GLOBAL_COLOR_SCHEME_RGB;
+#endif
+
 void MyFrame::SetAndApplyColorScheme(ColorScheme cs) {
+#ifdef __OCPN__IOS__
+  s_applied_color_scheme = cs;
+#endif
   bool scheme_day =
       (cs == GLOBAL_COLOR_SCHEME_DAY) || (cs == GLOBAL_COLOR_SCHEME_DAY_HICON);
   int is_day = scheme_day ? 1 : 0;
@@ -4419,6 +4428,23 @@ void MyFrame::ProcessOptionsDialog(int rr, ArrayOfCDI *pNewDirArray) {
 
   // Process HighContrast Color selection
   ValidateColorScheme();
+#ifdef __OCPN__IOS__
+  // iOS: applying an unchanged scheme reloads all mark icons and redraws
+  // every pane, about 0.3 s on each Done in Options. Apply it only when the
+  // scheme or a setting it depends on has changed. Otherwise do the iOS part
+  // (true screen width, fixed settings) and reload the viewports, as applying
+  // the scheme did, so that the canvases pick up the display size before the
+  // chart is drawn again.
+  const int scheme_deps = S52_CHANGED | FONT_CHANGED | LOCALE_CHANGED |
+                          TOOLBAR_CHANGED | STYLE_CHANGED | GL_CHANGED |
+                          MENU_CHANGED;
+  if (global_color_scheme == s_applied_color_scheme && !(rr & scheme_deps) &&
+      !b_masterScaleChange) {
+    ocpnios_ApplySchemeColors(this);
+    ReloadAllVP();
+    return;
+  }
+#endif
   SetAndApplyColorScheme(global_color_scheme);
 
   return;
