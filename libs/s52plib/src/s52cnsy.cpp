@@ -628,6 +628,11 @@ static void *DEPARE01(void *param) {
   drval1 = -1.0;  // default values
   drval1_found = GetDoubleAttr(obj, "DRVAL1", drval1);
   // drval2 = drval1 + 0.01;
+#ifdef __OCPN__IOS__
+  // Defined when DRVAL2 is missing (CM93 ocean areas): left uninitialized, an
+  // iOS release build coloured those areas as intertidal (DEPIT).
+  drval2 = drval1 + 0.01;
+#endif
   GetDoubleAttr(obj, "DRVAL2", drval2);
   //make sure drval2 is higher then drval1, always even in bad charts
   if (drval2 <= drval1) drval2 = drval1 + 0.01;
