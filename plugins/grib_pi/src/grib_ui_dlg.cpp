@@ -553,7 +553,11 @@ void GRIBUICtrlBar::SetScaledBitmap(double factor) {
 
   // Careful here, this MinSize() sets the final width of the control bar,
   // overriding the width of the wxChoice above it.
-#if defined(__ANDROID__) || defined(__OCPN__IOS__)
+#if defined(__OCPN__IOS__)
+  // iOS: the slider fills the free space of its row (min. 80, see the iOS
+  // layout above). At 20 only its knob showed, as a half white circle next to
+  // the play button.
+#elif defined(__ANDROID__)
   m_sTimeline->SetSize(wxSize(20 * m_ScaledFactor, -1));
   m_sTimeline->SetMinSize(wxSize(20 * m_ScaledFactor, -1));
 #else
