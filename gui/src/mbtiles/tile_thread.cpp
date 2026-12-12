@@ -28,6 +28,12 @@ void MbtTilesThread::RequestTile(SharedTilePtr tile) {
 void MbtTilesThread::RequestStop() {
   m_exit_thread = true;
   m_tile_queue.Push(nullptr);
+#ifdef __OCPN__IOS__
+  // The caller deletes this object, and with it the queue the thread uses.
+  // Loading one tile can take longer than the limit below, so wait until the
+  // thread has ended; it does so after the tile it is working on.
+  while (!m_finished) wxMilliSleep(1);
+#else
   int tsec = 10;
   wxMilliSleep(10);
 
@@ -35,6 +41,7 @@ void MbtTilesThread::RequestStop() {
     wxYield();
     wxMilliSleep(10);
   }
+#endif
 }
 
 size_t MbtTilesThread::GetQueueSize() { return m_tile_queue.GetSize(); }
@@ -70,6 +77,11 @@ void MbtTilesThread::Run() {
 
     // Check if the thread has been requested to be destroyed
   } while (!m_exit_thread);
+
+#ifdef __OCPN__IOS__
+  // A tile refers to the tile cache, which goes once m_finished is set.
+  tile = nullptr;
+#endif
 
   // Since the worker is a detached thread, we need a special mecanism to
   // allow the main thread to wait for its deletion

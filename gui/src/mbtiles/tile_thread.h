@@ -2,6 +2,7 @@
 #ifndef _MBTILESTHREAD_H_
 #define _MBTILESTHREAD_H_
 
+#include <atomic>
 #include <thread>
 
 #include <wx/event.h>
@@ -60,11 +61,16 @@ public:
   virtual void Run();
 
 private:
+#ifdef __OCPN__IOS__
+  std::atomic<bool> m_exit_thread;
+  std::atomic<bool> m_finished;
+#else
   /// Set to true to tell the main loop to stop execution
   bool m_exit_thread;
 
   /// Set to true when the thread has finished
   bool m_finished;
+#endif
 
   /// The queue storing all the tile requests
   TileQueue m_tile_queue;
