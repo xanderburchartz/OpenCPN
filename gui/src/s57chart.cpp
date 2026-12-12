@@ -60,6 +60,7 @@
 #include "model/chartdata_input_stream.h"
 #include "model/cutil.h"
 #include "model/georef.h"
+#include "model/ios_hooks.h"
 #include "model/logger.h"
 #include "model/navutil_base.h"
 #include "model/plugin_comm.h"
@@ -2679,6 +2680,11 @@ wxString s57chart::buildSENCName(const wxString &name) {
 
 #if 1
   wxString source_dir = fn.GetPath(wxPATH_GET_SEPARATOR);
+#ifdef __OCPN__IOS__
+  // iOS: an update changes the path of the app's own folders, and all SENC
+  // files in there were made again.
+  source_dir = ocpnios_StablePath(source_dir);
+#endif
   wxCharBuffer buf = source_dir.ToUTF8();
   unsigned char sha1_out[20];
   sha1((unsigned char *)buf.data(), strlen(buf.data()), sha1_out);

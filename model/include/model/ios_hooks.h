@@ -114,6 +114,9 @@ wxColour ocpnios_ScaleBarColour(const wxColour& colour);
 void ocpnios_ShowBusyHud();
 bool ocpnios_ShowNavWarning(wxWindow* parent, const wxString& message);
 void ocpnios_ShowStartupBusy();
+/** \a path without the part that changes when the app is updated. Only for use
+ * in the name of a cached file. */
+wxString ocpnios_StablePath(const wxString& path);
 wxString ocpnios_TcFull(const wxString& shown);
 wxString ocpnios_TcShow(const wxString& full);
 void ocpnios_TidyDocuments();

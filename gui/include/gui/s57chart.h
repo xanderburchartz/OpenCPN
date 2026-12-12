@@ -221,7 +221,7 @@ public:
 
   int BuildRAZFromSENCFile(const wxString &SENCPath);
   static void GetChartNameFromTXT(const wxString &FullPath, wxString &Name);
-  wxString buildSENCName(const wxString &name);
+  static wxString buildSENCName(const wxString &name);
 
   //    DEPCNT VALDCO array access
   bool GetNearestSafeContour(double safe_cnt, double &next_safe_cnt);
