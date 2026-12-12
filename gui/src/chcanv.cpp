@@ -2423,10 +2423,15 @@ void ChartCanvas::SetDisplaySizeMM(double size) {
   if (g_bopengl) m_canvas_scale_factor *= GetContentScaleFactor();
 #endif
 
+#ifndef __OCPN__IOS__
+  // iOS: IosClampViewPoint() (app/ios/canvas_ios.cpp) gives the library device
+  // pixels per mm and loads the symbols again when they change. Setting logical
+  // pixels here first made each Done in Options load all symbols again.
   if (ps52plib) {
     ps52plib->SetDisplayWidth(g_monitor_info[g_current_monitor].width);
     ps52plib->SetPPMM(m_pix_per_mm);
   }
+#endif
 
   wxString msg;
   msg.Printf(
