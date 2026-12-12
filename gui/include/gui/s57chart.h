@@ -307,6 +307,17 @@ public:
   void DisableBackgroundSENC() { m_disableBackgroundSENC = true; }
   void EnableBackgroundSENC() { m_disableBackgroundSENC = false; }
 
+#ifdef __OCPN__IOS__
+  /** The bounding boxes of the areas in view that only say there is no data. */
+  LLRegion GetNodataAreasInView(const ViewPort &VPoint);
+
+  /** Set to leave out those areas. */
+  bool m_skip_nodata_areas = false;
+
+  /** Draw only the depth areas. */
+  void RenderDepthAreasOnGL(const wxGLContext &glc, const ViewPort &VPoint);
+#endif
+
 protected:
   void AssembleLineGeometry();
 

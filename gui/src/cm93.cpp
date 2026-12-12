@@ -49,6 +49,7 @@
 #include "cm93.h"
 #include "chart_safety_longitude.h"
 #include "chart_safety_geometry.h"
+#include "color_handler.h"
 #include "detail_slider.h"
 #include "gui_lib.h"
 #include "line_clip.h"
@@ -5355,6 +5356,77 @@ bool cm93compchart::RenderRegionViewOnGL(const wxGLContext &glc,
   return DoRenderRegionViewOnGL(glc, VPoint, RectRegion, Region);
 }
 
+#ifdef __OCPN__IOS__
+void cm93compchart::RenderSmallerScaleFillOnGL(const wxGLContext &glc,
+                                               const ViewPort &VPoint,
+                                               const OCPNRegion &RectRegion,
+                                               const LLRegion &Region) {
+  if (!m_pcm93chart_current || m_cmscale < 1) return;
+
+  // Some cells have a no data area in part of their coverage (False Bay,
+  // Oosterschelde at scale C). That one is left out, so that this shows there;
+  // elsewhere the reference scale is drawn over it.
+  m_pcm93chart_current->m_skip_nodata_areas = true;
+
+  ViewPort vp = VPoint;
+  LLRegion region = m_pcm93chart_current->GetNodataAreasInView(vp);
+  if (region.Empty()) return;
+  region.Intersect(m_pcm93chart_current->GetValidRegion());
+  region.Intersect(Region);
+  LLRegion rects;
+  for (OCPNRegionIterator upd(RectRegion); upd.HaveRects(); upd.NextRect())
+    rects.Union(vp.GetLLRegion(upd.GetRect()));
+  region.Intersect(rects);
+  if (region.Empty()) return;
+
+  // Bit 0 of the stencil buffer is set in the region. From the larger to the
+  // smaller scales, so each draws only where bit 1 is not set yet, and sets it.
+  glStencilMask(0xff);
+  glClearStencil(0);
+  glClear(GL_STENCIL_BUFFER_BIT);
+  glChartCanvas::SetClipRegion(vp, region);
+  glStencilMask(0x2);
+  glStencilOp(GL_KEEP, GL_KEEP, GL_INVERT);
+
+  for (int scale = m_cmscale - 1; scale >= 0; scale--) {
+    if (!m_pcm93chart_array[scale]) {
+      if (!IsCM93CellPresentInVP(m_prefixComposite, vp, scale)) continue;
+
+      cm93chart *chart = new cm93chart();
+      wxString file_dummy = "CM93.";
+      file_dummy << (wxChar)(scale ? 'A' + scale - 1 : 'Z');
+      chart->SetCM93Dict(m_pDictComposite);
+      chart->SetCM93Prefix(m_prefixComposite);
+      chart->SetCM93Manager(m_pcm93mgr);
+      chart->SetColorScheme(m_global_color_scheme);
+      chart->Init(file_dummy, FULL_INIT);
+      m_pcm93chart_array[scale] = chart;
+    }
+    glStencilFunc(GL_EQUAL, 1, 3);
+    m_pcm93chart_array[scale]->RenderDepthAreasOnGL(glc, vp);
+  }
+
+  // Hatch it, to tell it from the chart at its own scale. The lines are tied to
+  // the chart, so that they fit when only a strip is drawn while panning.
+  glStencilFunc(GL_EQUAL, 2, 2);
+  glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+  // About 2.7 mm on a phone or tablet, which has 18 to 10 pixels per mm.
+  const double spacing = 48.;
+  const wxPoint2DDouble origin = vp.GetDoublePixFromLL(0., 0.);
+  wxGLCanvas *canvas = top_frame::Get()->GetWxGlCanvas();
+  ocpnDC dc(*canvas);
+  dc.SetVP(vp);
+  dc.SetPen(wxPen(GetGlobalColor("CHGRD"), 2));
+  for (double x = fmod(origin.m_x + origin.m_y, spacing) - spacing;
+       x < vp.pix_width + vp.pix_height; x += spacing)
+    dc.DrawLine(wxRound(x), 0, wxRound(x - vp.pix_height), vp.pix_height);
+
+  glStencilMask(0xff);
+  glChartCanvas::DisableClipRegion();
+}
+#endif
+
 bool cm93compchart::DoRenderRegionViewOnGL(const wxGLContext &glc,
                                            const ViewPort &VPoint,
                                            const OCPNRegion &RectRegion,
@@ -5439,6 +5511,10 @@ bool cm93compchart::DoRenderRegionViewOnGL(const wxGLContext &glc,
         m_cmscale = cmscale_save;
         m_pcm93chart_current = m_pcm93chart_array[m_cmscale];
       }
+
+#ifdef __OCPN__IOS__
+      RenderSmallerScaleFillOnGL(glc, vp, RectRegion, Region);
+#endif
 
       //  Render the on-top Reference region/scale
       if (m_pcm93chart_current) {

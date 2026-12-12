@@ -1695,6 +1695,53 @@ bool s57chart::DoRenderRegionViewOnGL(const wxGLContext &glc,
   return true;
 }
 
+#ifdef __OCPN__IOS__
+static bool IsNodataArea(const ObjRazRules *rzRules) {
+  return !strncmp(rzRules->obj->FeatureName, "$AREAS", 6) &&
+         rzRules->LUP->INST.StartsWith("AC(NODTA)");
+}
+
+LLRegion s57chart::GetNodataAreasInView(const ViewPort &VPoint) {
+  LLRegion region;
+  ViewPort vp = VPoint;  // GetBBox() is not const
+  const LLBBox &view = vp.GetBBox();
+  for (int i = 0; i < PRIO_NUM; ++i)
+    for (ObjRazRules *crnt = razRules[i][3]; crnt; crnt = crnt->next)
+      if (IsNodataArea(crnt) && !view.IntersectOutGetBias(crnt->obj->BBObj, 0))
+        region.Union(LLRegion(crnt->obj->BBObj));
+  return region;
+}
+
+void s57chart::RenderDepthAreasOnGL(const wxGLContext &glc,
+                                    const ViewPort &VPoint) {
+  if (!m_RAZBuilt || !ps52plib) return;
+
+  SetVPParms(VPoint);
+  PrepareForRender((ViewPort *)&VPoint, ps52plib);
+
+  if (m_plib_state_hash != ps52plib->GetStateHash()) {
+    m_bLinePrioritySet = false;
+    UpdateLUPs(this);
+    ClearRenderedTextCache();
+    ResetPointBBoxes(m_last_vp, VPoint);
+    SetSafetyContour();
+    m_plib_state_hash = ps52plib->GetStateHash();
+  }
+
+  const int table =
+      ps52plib->m_nBoundaryStyle == SYMBOLIZED_BOUNDARIES ? 4 : 3;
+  for (int i = 0; i < PRIO_NUM; ++i) {
+    for (ObjRazRules *crnt = razRules[i][table]; crnt; crnt = crnt->next) {
+      if (strncmp(crnt->obj->FeatureName, "DEPARE", 6) &&
+          strncmp(crnt->obj->FeatureName, "DRGARE", 6))
+        continue;
+      crnt->sm_transform_parms = &vp_transform;
+      ps52plib->RenderAreaToGL(glc, crnt);
+    }
+  }
+}
+#endif
+
 bool s57chart::DoRenderOnGL(const wxGLContext &glc, const ViewPort &VPoint) {
 #ifdef ocpnUSE_GL
 
@@ -1718,6 +1765,10 @@ bool s57chart::DoRenderOnGL(const wxGLContext &glc, const ViewPort &VPoint) {
       crnt = top;
       top = top->next;  // next object
       crnt->sm_transform_parms = &vp_transform;
+#ifdef __OCPN__IOS__
+      // A smaller scale shows here, or the no data fill under the chart.
+      if (m_skip_nodata_areas && IsNodataArea(crnt)) continue;
+#endif
       ps52plib->RenderAreaToGL(glc, crnt);
     }
   }

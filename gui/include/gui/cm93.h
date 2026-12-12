@@ -550,6 +550,16 @@ private:
                               const OCPNRegion &RectRegion,
                               const LLRegion &Region);
 
+#ifdef __OCPN__IOS__
+  /**
+   * Fill the parts of the reference scale without depth areas with those of the
+   * smaller scales. To be called before the reference scale is drawn over it.
+   */
+  void RenderSmallerScaleFillOnGL(const wxGLContext &glc, const ViewPort &VPoint,
+                                  const OCPNRegion &RectRegion,
+                                  const LLRegion &Region);
+#endif
+
   bool RenderCellOutlines(ocpnDC &dc, ViewPort &vp, wxPoint *pwp,
                           M_COVR_Desc *mcd);
 
