@@ -37,6 +37,7 @@ struct DateTimeFormatOptions;
 class MyConfig;
 class ViewPort;
 class ocpnDC;
+class Route;
 class wxAuiManager;
 class wxCheckBox;
 class wxColour;
@@ -114,6 +115,10 @@ wxString ocpnios_PluginWrap(wxWindow* win, const wxString& text, int width);
 void ocpnios_RmdFitButtons(wxWindow* dlg, int margin, wxScrolledWindow* winr,
                            wxScrolledWindow* wint, wxScrolledWindow* winw,
                            wxScrolledWindow* winl);
+/** True for the route autopilot_route_pi follows: OpenCPN itself has no active
+ * route then. ocpnios_DeactivateRoute() ends it. */
+bool ocpnios_RouteIsFollowed(const Route* route);
+void ocpnios_DeactivateRoute();
 /** Colour of the scale bar: UBLCK, which is black in every colour scheme, is
  * changed for dusk and night; otherwise it is returned as it is. */
 wxColour ocpnios_ScaleBarColour(const wxColour& colour);

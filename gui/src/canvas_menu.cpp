@@ -91,6 +91,7 @@
 
 //    Constants for right click menus
 #ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
 // iOS: "Drop Mark at Boat" was only in the menu bar, which iOS does not have.
 // Own id above the group range (ID_DEF_MENU_GROUPBASE grows dynamically).
 static const int ID_IOS_MENU_DROP_WP_BOAT = 31900;
@@ -751,6 +752,10 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
             }
             MenuAppend1(menuRoute, ID_RT_MENU_DEACTIVATE, _("Deactivate"));
             MenuAppend1(menuRoute, ID_DEF_ZERO_XTE, _("Zero XTE"));
+#ifdef __OCPN__IOS__
+          } else if (ocpnios_RouteIsFollowed(m_pSelectedRoute)) {
+            MenuAppend1(menuRoute, ID_RT_MENU_DEACTIVATE, _("Deactivate"));
+#endif
           } else {
             MenuAppend1(menuRoute, ID_RT_MENU_ACTIVATE, _("Activate"));
           }
@@ -768,6 +773,10 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
             }
             MenuAppend1(menuRoute, ID_RT_MENU_DEACTIVATE, _("Deactivate"));
             MenuAppend1(menuRoute, ID_DEF_ZERO_XTE, _("Zero XTE"));
+#ifdef __OCPN__IOS__
+          } else if (ocpnios_RouteIsFollowed(m_pSelectedRoute)) {
+            MenuAppend1(menuRoute, ID_RT_MENU_DEACTIVATE, _("Deactivate"));
+#endif
           } else {
             MenuAppend1(menuRoute, ID_RT_MENU_ACTIVATE, _("Activate"));
           }
@@ -1635,6 +1644,12 @@ void CanvasMenuHandler::PopupMenuHandler(wxCommandEvent &event) {
     }
 
     case ID_RT_MENU_DEACTIVATE:
+#ifdef __OCPN__IOS__
+      if (ocpnios_RouteIsFollowed(m_pSelectedRoute)) {
+        ocpnios_DeactivateRoute();
+        break;
+      }
+#endif
       g_pRouteMan->DeactivateRoute();
       m_pSelectedRoute->m_bRtIsSelected = false;
 

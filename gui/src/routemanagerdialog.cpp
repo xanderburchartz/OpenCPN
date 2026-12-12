@@ -1375,6 +1375,10 @@ void RouteManagerDialog::UpdateRteButtons() {
   if (!g_pRouteMan->IsAnyRouteActive()) {
     btnRteActivate->Enable(enable1);
     if (enable1) btnRteActivate->SetLabel(_("Activate"));
+#ifdef __OCPN__IOS__
+    if (enable1 && ocpnios_RouteIsFollowed(route))
+      btnRteActivate->SetLabel(_("Deactivate"));
+#endif
 
   } else {
     if (enable1) {
@@ -1722,6 +1726,14 @@ void RouteManagerDialog::OnRteActivateClick(wxCommandEvent &event) {
 
   if (!route) return;
 
+#ifdef __OCPN__IOS__
+  if (ocpnios_RouteIsFollowed(route)) {
+    ocpnios_DeactivateRoute();
+    UpdateRouteListCtrl();
+    top_frame::Get()->RefreshAllCanvas();
+    return;
+  }
+#endif
   if (!route->m_bRtIsActive) {
     if (!route->IsVisible()) {
       route->SetVisible(true);
