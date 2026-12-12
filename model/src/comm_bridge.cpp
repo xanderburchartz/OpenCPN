@@ -870,7 +870,13 @@ bool CommBridge::HandleN0183_HDG(const N0183MsgPtr& n0183_msg) {
     }
   }
 
-  if (bHDM) MakeHDTFromHDM();
+  if (bHDM) {
+    MakeHDTFromHDM();
+#ifdef __OCPN__IOS__
+    // As for HDM: else the frame keeps turning the last HDT at its old rate.
+    valid_flag += HDT_UPDATE;
+#endif
+  }
 
   SendBasicNavdata(valid_flag, m_log_callbacks);
   return true;
