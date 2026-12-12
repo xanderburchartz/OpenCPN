@@ -76,6 +76,9 @@ public:
   void SetWaypoint(RoutePoint* pRoutePoint) { m_pRoutePoint = pRoutePoint; }
   wxGauge* GetProgressGauge() { return m_pgauge; }
   void SetMessage(wxString message);
+#ifdef __OCPN__IOS__
+  bool IsCancelled() const { return m_cancelled; }
+#endif
 
 private:
   void CreateControls(const wxString& hint);
@@ -90,6 +93,10 @@ private:
   wxButton* m_CancelButton;
   wxButton* m_SendButton;
   wxStaticText* premtext;
+#ifdef __OCPN__IOS__
+  bool m_sending = false;    // the dialog responds while it waits to connect
+  bool m_cancelled = false;  // Cancel meanwhile: OnSendClick closes the dialog
+#endif
 };
 
 #endif  // SENDTOGPSDLG_H_

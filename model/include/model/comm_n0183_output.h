@@ -61,6 +61,9 @@ public:
   std::function<void(void)> pulse;
   std::function<void(const std::string&)> set_message;
   std::function<bool()> confirm_overwrite;
+#ifdef __OCPN__IOS__
+  std::function<bool()> is_cancelled = []() { return false; };
+#endif
 
   N0183DlgCtx()
       : set_value([](int) {}),

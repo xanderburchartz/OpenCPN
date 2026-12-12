@@ -61,6 +61,9 @@ static N0183DlgCtx GetDialogCtx(SendToGpsDlg* dialog) {
     dialog->SetMessage(wxString(s));
   };
   dlg_ctx.confirm_overwrite = []() { return ConfirmOverwrite(); };
+#ifdef __OCPN__IOS__
+  dlg_ctx.is_cancelled = [dialog]() { return dialog && dialog->IsCancelled(); };
+#endif
   return dlg_ctx;
 }
 

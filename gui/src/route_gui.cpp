@@ -646,6 +646,9 @@ int RouteGui::SendToGPS(const wxString &com_name, bool bsend_waypoints,
   result = SendRouteToGPS_N0183(&m_route, com_name, bsend_waypoints, *g_pMUX,
                                 dlg_ctx);
   ::wxEndBusyCursor();
+#ifdef __OCPN__IOS__
+  if (result != 0 && dlg_ctx.is_cancelled()) return false;  // no message
+#endif
 
   wxString msg;
   if (0 == result)

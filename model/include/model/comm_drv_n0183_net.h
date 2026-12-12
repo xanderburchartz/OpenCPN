@@ -75,6 +75,11 @@ public:
 
   const wxSocketBase* GetSock() const { return m_sock; }
 
+#ifdef __OCPN__IOS__
+  /** Last attempt to connect failed, e. g. refused; false while trying. */
+  bool IsConnectFailed() const { return m_connect_failed; }
+#endif
+
   bool SendMessage(std::shared_ptr<const NavMsg> msg,
                    std::shared_ptr<const NavAddr> addr) override;
 
@@ -129,6 +134,9 @@ private:
   int m_dog_value;
   std::chrono::time_point<std::chrono::steady_clock> m_connect_time;
   bool m_rx_connect_event;
+#ifdef __OCPN__IOS__
+  bool m_connect_failed = false;
+#endif
 
   SocketTimer m_socket_timer;
   SocketReadWatchdogTimer m_socketread_watchdog_timer;

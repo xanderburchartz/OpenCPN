@@ -214,6 +214,10 @@ void SendToGpsDlg::SetMessage(wxString msg) {
 }
 
 void SendToGpsDlg::OnSendClick(wxCommandEvent& event) {
+#ifdef __OCPN__IOS__
+  if (m_sending) return;
+  m_sending = true;
+#endif
   //    Get the selected comm port
   wxString src = m_itemCommListBox->GetValue();
   int tail = src.Find(" - ");
@@ -242,6 +246,12 @@ void SendToGpsDlg::OnSendClick(wxCommandEvent& event) {
 }
 
 void SendToGpsDlg::OnCancelClick(wxCommandEvent& event) {
+#ifdef __OCPN__IOS__
+  if (m_sending) {
+    m_cancelled = true;
+    return;
+  }
+#endif
   //    Show( false );
   //    event.Skip();
   Close();

@@ -916,6 +916,9 @@ bool RoutePointGui::SendToGPS(const wxString &com_name, SendToGpsDlg *dialog) {
   ::wxBeginBusyCursor();
   int result = SendWaypointToGPS_N0183(&m_point, com_name, *g_pMUX, dlg_ctx);
   ::wxEndBusyCursor();
+#ifdef __OCPN__IOS__
+  if (result != 0 && dlg_ctx.is_cancelled()) return false;  // no message
+#endif
 
   wxString msg;
   if (0 == result)

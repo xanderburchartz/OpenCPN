@@ -22,6 +22,7 @@
  */
 
 // For compilers that support precompilation, includes "wx.h".
+#include <chrono>
 #include <wx/wxprec.h>
 #ifndef WX_PRECOMP
 #include <wx/wx.h>
@@ -225,16 +226,33 @@ bool CreateOutputConnection(const wxString& com_name,
       dlg_ctx.pulse();
 
       if (drv_net_n0183) {
+#ifdef __OCPN__IOS__
+        // iOS: the same 10 s in short steps, so that the dialog keeps
+        // responding, and no longer than needed: until the connection is
+        // refused or the user cancels.
+        const auto give_up =
+            std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        int loopCount = 1;
+#else
         int loopCount = 10;  // seconds
+#endif
         bool bconnected;
         for (bconnected = false; !bconnected && (loopCount > 0); loopCount--) {
           if (drv_net_n0183->GetSock()->IsConnected()) {
             bconnected = true;
             break;
           }
+#ifdef __OCPN__IOS__
+          if (drv_net_n0183->IsConnectFailed() || dlg_ctx.is_cancelled()) break;
+          dlg_ctx.pulse();
+          wxYield();
+          wxMilliSleep(20);
+          if (std::chrono::steady_clock::now() < give_up) loopCount = 2;
+#else
           dlg_ctx.pulse();
           wxYield();
           wxSleep(1);
+#endif
         }
         if (bconnected) {
           msg = _("Connected to ");
@@ -357,8 +375,16 @@ int SendRouteToGPS_N0183(Route* pr, const wxString& com_name,
 
   auto& registry = CommDriverRegistry::GetInstance();
 
+#ifdef __OCPN__IOS__
+  // iOS: without a connection nothing is sent; it was reported as transmitted.
+  if (PrepareOutputChannel(com_name, dlg_ctx, params_save, b_restoreStream,
+                           btempStream) != 0 &&
+      com_name.Lower().StartsWith("tcp"))
+    return ERR_GPS_DRIVER_NOT_AVAILAIBLE;
+#else
   PrepareOutputChannel(com_name, dlg_ctx, params_save, b_restoreStream,
                        btempStream);
+#endif
 
   std::string target_iface =
       com_name.AfterFirst(':').ToStdString();  // For serial ports
@@ -854,12 +880,30 @@ int SendWaypointToGPS_N0183(RoutePoint* prp, const wxString& com_name,
 
   auto& registry = CommDriverRegistry::GetInstance();
 
+#ifdef __OCPN__IOS__
+  // iOS: without a connection nothing is sent; it was reported as transmitted.
+  if (PrepareOutputChannel(com_name, dlg_ctx, params_save, b_restoreStream,
+                           btempStream) != 0 &&
+      com_name.Lower().StartsWith("tcp"))
+    return ERR_GPS_DRIVER_NOT_AVAILAIBLE;
+#else
   PrepareOutputChannel(com_name, dlg_ctx, params_save, b_restoreStream,
                        btempStream);
+#endif
 
+#ifdef __OCPN__IOS__
+  // iOS: network drivers by their full name, as for a route; without it a
+  // waypoint could not be sent to a network connection.
+  std::string target_iface = com_name.AfterFirst(':').ToStdString();
+  if (com_name.Lower().StartsWith("udp") || com_name.Lower().StartsWith("tcp"))
+    target_iface = com_name.ToStdString();
+  auto& target_driver =
+      FindDriver(registry.GetDrivers(), target_iface, NavAddr::Bus::N0183);
+#else
   auto& target_driver =
       FindDriver(registry.GetDrivers(), com_name.AfterFirst(':').ToStdString(),
                  NavAddr::Bus::N0183);
+#endif
 
 #ifdef USE_GARMINHOST
 #ifdef __WXMSW__

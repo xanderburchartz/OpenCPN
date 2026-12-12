@@ -316,6 +316,9 @@ void CommDriverN0183Net::OnTimerSocket() {
       m_rx_connect_event = false;
       //  Stop DATA watchdog, may be restarted on successful connection.
       m_socketread_watchdog_timer.Stop();
+#ifdef __OCPN__IOS__
+      m_connect_failed = false;
+#endif
       tcp_socket->Connect(m_addr, false);
 
       // schedule another connection attempt, in case this one fails
@@ -397,6 +400,9 @@ void CommDriverN0183Net::OnSocketEvent(wxSocketEvent& event) {
     }
 
     case wxSOCKET_LOST: {
+#ifdef __OCPN__IOS__
+      m_connect_failed = true;
+#endif
       m_driver_stats.available = GetSock()->IsOk();
       using namespace std::chrono;
       if (m_params.net_protocol == TCP || m_params.net_protocol == GPSD) {
