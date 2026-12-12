@@ -2138,6 +2138,12 @@ std::vector<int> cm93chart::GetVPCellArray(const ViewPort &vpt) {
   // CLip upper latitude to avoid trying to fetch non-existent cells above N80.
   ur_lat = wxMin(ur_lat, 79.99999);
 
+#ifdef __OCPN__IOS__
+  // The same for the lower latitude: there are no cells below S80, and
+  // Get_CM93_CellIndex() would convert a negative value to unsigned.
+  ll_lat = wxMax(ll_lat, -79.99999);
+#endif
+
   //    Adjust to always positive for easier cell calculations
   if (ll_lon < 0) {
     ll_lon += 360;
