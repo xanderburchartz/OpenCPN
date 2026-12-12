@@ -741,6 +741,28 @@ void GribPi::SetPluginMessage(wxString &message_id, wxString &message_body) {
     v["GribVersionMajor"] = GetAPIVersionMajor();
 
     SendPluginMessage(wxString("GRIB_VERSION"), v.dump());
+#ifdef __OCPN__IOS__
+  } else if (message_id == "GRIB_RANGE_REQUEST") {
+    // What the open file covers, for the form of a new weather routing:
+    // "start,end,latMin,latMax,lonMin,lonMax" (seconds UTC, degrees), or empty.
+    if (!m_pGribCtrlBar) OnToolbarToolCallback(-1);
+    wxString out;
+    GRIBFile *file =
+        m_pGribCtrlBar ? m_pGribCtrlBar->m_bGRIBActiveFile : nullptr;
+    if (file && file->IsOK() && file->GetRecordSetArrayPtr()->GetCount() > 0) {
+      ArrayOfGribRecordSets *rsa = file->GetRecordSetArrayPtr();
+      const GribRecordSet &first = rsa->Item(0);
+      if (GribRecord *wind = first.m_GribRecordPtrArray[Idx_WIND_VX])
+        out = wxString::Format(
+            "%lld,%lld,%s,%s,%s,%s", (long long)first.m_Reference_Time,
+            (long long)rsa->Item(rsa->GetCount() - 1).m_Reference_Time,
+            wxString::FromCDouble(wind->GetLatMin(), 4),
+            wxString::FromCDouble(wind->GetLatMax(), 4),
+            wxString::FromCDouble(wind->GetLonMin(), 4),
+            wxString::FromCDouble(wind->GetLonMax(), 4));
+    }
+    SendPluginMessage(wxString("GRIB_RANGE"), out);
+#endif
   } else if (message_id == "GRIB_TIMELINE_REQUEST") {
     // local time
     SendTimelineMessage(m_pGribCtrlBar ? m_pGribCtrlBar->TimelineTime()
