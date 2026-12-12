@@ -96,6 +96,19 @@ private:
 
 }  // namespace
 
+#ifdef __OCPN__IOS__
+bool ocpnios_RouteIsFollowed(const Route *route);  // app/ios/status_panel.cpp
+#endif
+
+// The active route. On iOS also the route that autopilot_route_pi follows: it
+// takes over the activation, OpenCPN itself then has no active route.
+static bool DrawAsActive(const Route &route) {
+#ifdef __OCPN__IOS__
+  if (ocpnios_RouteIsFollowed(&route)) return true;
+#endif
+  return route.m_bRtIsActive;
+}
+
 void RouteGui::Draw(ocpnDC &dc, ChartCanvas *canvas, const LLBBox &box) {
   if (m_route.pRoutePointList->empty()) return;
 
@@ -132,7 +145,7 @@ void RouteGui::Draw(ocpnDC &dc, ChartCanvas *canvas, const LLBBox &box) {
     dc.SetBrush(*wxTheBrushList->FindOrCreateBrush(col, wxBRUSHSTYLE_SOLID));
   }
 
-  if (m_route.m_bVisible && m_route.m_bRtIsActive) {
+  if (m_route.m_bVisible && DrawAsActive(m_route)) {
     wxPen spen = *g_pRouteMan->GetActiveRoutePen();
     spen.SetWidth(width);
     dc.SetPen(spen);
@@ -372,7 +385,7 @@ void RouteGui::DrawSegment(ocpnDC &dc, ChartCanvas *canvas, wxPoint *rp1,
                            wxPoint *rp2, ViewPort &vp, bool bdraw_arrow) {
   if (m_route.m_bRtIsSelected)
     dc.SetPen(*g_pRouteMan->GetSelectedRoutePen());
-  else if (m_route.m_bRtIsActive)
+  else if (DrawAsActive(m_route))
     dc.SetPen(*g_pRouteMan->GetActiveRoutePen());
   else
     dc.SetPen(*g_pRouteMan->GetRoutePen());
@@ -423,7 +436,7 @@ void RouteGui::DrawGLRouteLines(ViewPort &vp, ChartCanvas *canvas, ocpnDC &dc) {
   int width = g_pRouteMan->GetRoutePen()->GetWidth();  // g_route_line_width;
   if (m_route.m_width != wxPENSTYLE_INVALID) width = m_route.m_width;
 
-  if (m_route.m_bRtIsActive) {
+  if (DrawAsActive(m_route)) {
     col = g_pRouteMan->GetActiveRoutePen()->GetColour();
   } else if (m_route.m_bRtIsSelected) {
     col = g_pRouteMan->GetSelectedRoutePen()->GetColour();
