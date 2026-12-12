@@ -185,7 +185,14 @@ protected:
   wxLog* m_old_logger;
   wxString large_log_message;
 
+#ifdef __OCPN__IOS__
+  // iOS: as double. SetDisplaySizeMM() takes a double, and the width cut to
+  // whole mm made each Done in Options change the display size and load all
+  // chart symbols again.
+  std::vector<double> m_displaySizeMMOverride;
+#else
   std::vector<int> m_displaySizeMMOverride;
+#endif
 
 #ifdef _MSC_VER
   bool GetWindowsMonitorSize(int* width, int* height);
