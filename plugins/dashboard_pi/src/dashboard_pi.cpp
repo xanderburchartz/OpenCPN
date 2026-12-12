@@ -46,6 +46,9 @@
 #include "depth.h"
 #include "compass.h"
 #include "dashboard_pi.h"
+#ifdef __OCPN__IOS__
+#include <wx/aui/floatpane.h>
+#endif
 #include "from_ownship.h"
 #include "gps.h"
 #include "icons.h"
@@ -5751,7 +5754,9 @@ void DashboardWindow::OnSize(wxSizeEvent &event) {
   wxWindow *frame = GetParent();
   // The frame, not this window: at startup with the pane restored, the window
   // had its height and the frame below it stayed black.
-  if (!busy && frame && frame->IsTopLevel() && need.y > 0 &&
+  // Only a floating frame: a window that is built again has the main frame as its
+  // parent until AUI floats it, and the chart got the height of the instruments.
+  if (!busy && dynamic_cast<wxAuiFloatingFrame *>(frame) && need.y > 0 &&
       abs(frame->GetClientSize().y - need.y) > 2) {
     busy = true;
     frame->SetClientSize(wxSize(frame->GetClientSize().x, need.y));
