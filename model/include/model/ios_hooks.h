@@ -89,6 +89,9 @@ wxString ocpnios_IconCacheDir(const wxString& dir);
 wxString ocpnios_LocalizedDateTime(const DateTimeFormatOptions& options,
                                    const wxDateTime& date_time);
 void ocpnios_MapBundleDataPath(wxString& val);
+/** Changes a path in the data container the app had before its last update to
+ * the current container. Returns false if \a path is not in there. */
+bool ocpnios_MapChartPath(wxString& path);
 void ocpnios_MapContainerChartDir(wxString& dirname, int& nAdjustChartDirs);
 /** MBTiles: take the area that vector charts cover in \a vp out of \a region,
  * so the MBTiles show only where there is no vector chart. */
