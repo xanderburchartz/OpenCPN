@@ -81,6 +81,9 @@ void ocpnios_DrawTtyMessage(wxWindow* win, wxDC& dc, const wxString& ws,
                             int& data_pos, int y, int line_height);
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
 void ocpnios_HideBusyHud();
+/** The folder for the icon cache of this app version, in \a dir. Removes the
+ * cached icons of earlier versions. */
+wxString ocpnios_IconCacheDir(const wxString& dir);
 /** A date and time in the form the iOS region uses, in the time zone of the
  * options (or the user setting). An empty string: use the core's own format. */
 wxString ocpnios_LocalizedDateTime(const DateTimeFormatOptions& options,

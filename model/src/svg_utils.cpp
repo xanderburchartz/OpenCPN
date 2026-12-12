@@ -41,6 +41,7 @@
 #include "model/svg_utils.h"
 
 #include "model/base_platform.h"
+#include "model/ios_hooks.h"
 #include "model/routeman.h"
 #include "pugixml.hpp"
 
@@ -222,10 +223,19 @@ SVGBitmapCache::SVGBitmapCache() {
     wxFileName::Mkdir(iconcachedir.GetFullPath());
   }
   cache_directory = iconcachedir.GetFullPath();
+#ifdef __OCPN__IOS__
+  cache_directory = ocpnios_IconCacheDir(cache_directory);
+#endif
 }
 
 std::string SVGBitmapCache::MakeKey(wxString file_path, const int width,
                                     const int height) {
+#ifdef __OCPN__IOS__
+  // iOS: an update changes the path of the app's own folders, and all icons
+  // were cached again. The size tells a changed icon from the cached one.
+  const wxULongLong file_size = wxFileName::GetSize(file_path);
+  file_path = ocpnios_StablePath(file_path) + "_" + file_size.ToString();
+#endif
   std::replace(file_path.begin(), file_path.end(), ':', '_');
   std::replace(file_path.begin(), file_path.end(), '/', '_');
   std::replace(file_path.begin(), file_path.end(), '\\', '_');
