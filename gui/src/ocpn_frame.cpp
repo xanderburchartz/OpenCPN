@@ -3071,6 +3071,14 @@ void MyFrame::DoSettings() {
   LoadS57();
   DoOptionsDialog();
 
+#ifdef __OCPN__IOS__
+  // iOS: the dialog is not modal, so nothing has changed yet when it has just
+  // opened; Done applies the settings (ProcessOptionsDialog). Two size events,
+  // new toolbars and a full chart redraw here held up the dialog on the
+  // screen. Only a status bar switched on or off earlier is still done here.
+  if (g_bShowStatusBar == (m_pStatusBar != NULL)) return;
+#endif
+
   //              Apply various system settings
   ApplyGlobalSettings(true);
 
