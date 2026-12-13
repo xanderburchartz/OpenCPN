@@ -26,6 +26,8 @@
 #define InSTRUMENT_H_
 
 #include <bitset>
+#include <utility>
+#include <vector>
 
 #include <wx/wxprec.h>
 
@@ -44,7 +46,13 @@
 
 #include "ocpn_plugin.h"
 
+#ifdef __OCPN__IOS__
+/** The scale now applied to the fonts and to DefaultWidth (IosPanelScale). */
+inline double g_iosPanelScale = 1.0;
+#define DefaultWidth (static_cast<int>(150 * g_iosPanelScale + 0.5))
+#else
 #define DefaultWidth 150
+#endif
 
 // The degree sign in UTF8, should be correctly handled on both Win & Unix.
 const wxString DEGREE_SIGN = wxString::Format("%c", 0x00B0);
@@ -254,6 +262,30 @@ private:
   bool m_drawSoloInPane;
   bool m_popupWanted;
 };
+
+#ifdef __OCPN__IOS__
+/**
+ * iOS: a dashboard has a scale, set by the app when the user resizes the pane.
+ * While an object of this class exists, the fonts and DefaultWidth have the
+ * scale of the dashboard `window`; also the fonts of `properties`. Used around
+ * the size calculation and the drawing of an instrument.
+ */
+class IosPanelScale {
+public:
+  explicit IosPanelScale(wxWindow *window,
+                         InstrumentProperties *properties = nullptr);
+  ~IosPanelScale();
+  IosPanelScale(const IosPanelScale &) = delete;
+  IosPanelScale &operator=(const IosPanelScale &) = delete;
+
+private:
+  void Scale(wxFontData *font);
+
+  double m_scale;
+  double m_before;
+  std::vector<std::pair<wxFontData *, wxFontData>> m_saved;
+};
+#endif
 
 class DashboardInstrument_Single : public DashboardInstrument {
 public:

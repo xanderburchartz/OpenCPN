@@ -35,6 +35,11 @@
 #include <wx/wx.h>
 #endif
 
+#ifdef __OCPN__IOS__
+#include <QVariant>
+#include <QWidget>
+#endif
+
 #include "instrument.h"
 
 #ifdef __ANDROID__
@@ -274,6 +279,50 @@ static wxColour IosTitleColour(const wxColour& chosen) {
 }
 #endif
 
+#ifdef __OCPN__IOS__
+IosPanelScale::IosPanelScale(wxWindow *window, InstrumentProperties *properties)
+    : m_scale(1.0), m_before(g_iosPanelScale) {
+  if (QWidget *q = window ? window->GetHandle() : nullptr) {
+    const double s = q->property("ocpnios_panel_scale").toDouble();
+    if (s > 0) m_scale = s;
+  }
+  if (m_scale == 1.0) return;
+  // Not again for an object inside the life of another one.
+  if (g_iosPanelScale == 1.0)
+    for (wxFontData *font :
+         {g_pFontTitle, g_pFontData, g_pFontLabel, g_pFontSmall, g_pUSFontTitle,
+          g_pUSFontData, g_pUSFontLabel, g_pUSFontSmall})
+      Scale(font);
+  g_iosPanelScale = m_scale;
+  if (!properties) return;
+  for (wxFontData *font :
+       {&properties->m_TitleFont, &properties->m_DataFont,
+        &properties->m_LabelFont, &properties->m_SmallFont,
+        &properties->m_USTitleFont, &properties->m_USDataFont,
+        &properties->m_USLabelFont, &properties->m_USSmallFont})
+    Scale(font);
+}
+
+IosPanelScale::~IosPanelScale() {
+  for (auto it = m_saved.rbegin(); it != m_saved.rend(); ++it)
+    *it->first = it->second;
+  g_iosPanelScale = m_before;
+}
+
+void IosPanelScale::Scale(wxFontData *font) {
+  if (!font) return;
+  m_saved.emplace_back(font, *font);
+  wxFont f = font->GetChosenFont();
+  if (!f.IsOk()) return;
+  f.SetFractionalPointSize(f.GetFractionalPointSize() * m_scale);
+  font->SetChosenFont(f);
+  wxFont g = font->GetInitialFont();
+  if (!g.IsOk()) return;
+  g.SetFractionalPointSize(g.GetFractionalPointSize() * m_scale);
+  font->SetInitialFont(g);
+}
+#endif
+
 //----------------------------------------------------------------
 //
 //    Generic DashboardInstrument Implementation
@@ -460,6 +509,9 @@ void DashboardInstrument::SetDataFont(wxGCDC* dc) {
 }
 
 void DashboardInstrument::OnPaint(wxPaintEvent& WXUNUSED(event)) {
+#ifdef __OCPN__IOS__
+  const IosPanelScale scale(GetParent(), m_Properties);
+#endif
   wxAutoBufferedPaintDC pdc(this);
   if (!pdc.IsOk()) {
     wxLogMessage(

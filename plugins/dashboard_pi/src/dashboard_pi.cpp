@@ -48,6 +48,8 @@
 #include "dashboard_pi.h"
 #ifdef __OCPN__IOS__
 #include <wx/aui/floatpane.h>
+#include <QVariant>
+#include <QWidget>
 #endif
 #include "from_ownship.h"
 #include "gps.h"
@@ -5466,6 +5468,17 @@ DashboardWindow::DashboardWindow(wxWindow *pparent, wxWindowID id,
       NULL, this);
 #endif
 
+#ifdef __OCPN__IOS__
+  // For the app, which resizes the pane: the size this dashboard needs at its
+  // scale.
+  wxSize (*natural)(wxWindow *) = [](wxWindow *w) {
+    return static_cast<DashboardWindow *>(w)->IosNaturalMinSize();
+  };
+  GetHandle()->setProperty(
+      "ocpnios_panel_natural",
+      QVariant::fromValue(reinterpret_cast<quintptr>(natural)));
+#endif
+
   Hide();
 
   m_binResize = false;
@@ -5737,6 +5750,9 @@ void DashboardWindow::OnSize(wxSizeEvent &event) {
   event.Skip();
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
     DashboardInstrument *inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+#ifdef __OCPN__IOS__
+    const IosPanelScale scale(this, inst->m_Properties);
+#endif
     inst->SetMinSize(
         inst->GetSize(itemBoxSizer->GetOrientation(), GetClientSize()));
   }
@@ -5918,22 +5934,28 @@ wxSize DashboardWindow::IosNaturalMinSize() {
   // First the widest an instrument needs, then every instrument for that width,
   // as OnSize does for the actual width; chained hints gave a taller pane than
   // OnSize later laid out, and the rest of the frame stayed black.
+  const IosPanelScale scale(this);
   wxSize hint(DefaultWidth, DefaultWidth);
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
     DashboardInstrument *inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+    const IosPanelScale own(this, inst->m_Properties);
     hint.x =
         wxMax(hint.x, inst->GetSize(itemBoxSizer->GetOrientation(), hint).x);
   }
   hint.y = hint.x;
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
     DashboardInstrument *inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+    const IosPanelScale own(this, inst->m_Properties);
     inst->SetMinSize(inst->GetSize(itemBoxSizer->GetOrientation(), hint));
   }
+  // Before Fit(): in a wider frame OnSize gives the instruments the width of
+  // the frame again.
+  const wxSize need = itemBoxSizer->CalcMin();
   SetMinSize(wxDefaultSize);
   Fit();
   Layout();
-  SetMinSize(itemBoxSizer->GetMinSize());
-  return GetMinSize();
+  SetMinSize(need);
+  return need;
 }
 #endif
 
@@ -6345,10 +6367,16 @@ void DashboardWindow::SetInstrumentList(
   //  that accurately calculates its minimum width. e.g.
   //  DashboardInstrument_Position
 
+#ifdef __OCPN__IOS__
+  const IosPanelScale scale(this);
+#endif
   wxSize Hint = wxSize(DefaultWidth, DefaultWidth);
 
   for (unsigned int i = 0; i < m_ArrayOfInstrument.size(); i++) {
     DashboardInstrument *inst = m_ArrayOfInstrument.Item(i)->m_pInstrument;
+#ifdef __OCPN__IOS__
+    const IosPanelScale own(this, inst->m_Properties);
+#endif
     inst->SetMinSize(inst->GetSize(itemBoxSizer->GetOrientation(), Hint));
     Hint = inst->GetMinSize();
   }
