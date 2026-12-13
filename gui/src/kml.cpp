@@ -43,6 +43,9 @@
 #include <wx/log.h>
 #include <wx/string.h>
 
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 #include "model/ocpn_types.h"
 #include "model/own_ship.h"
 #include "model/route.h"
@@ -202,6 +205,9 @@ KmlPastebufferType Kml::ParseOnePlacemarkPoint(TiXmlNode* node,
 }
 
 KmlPastebufferType Kml::ParsePasteBuffer() {
+#ifdef __OCPN__IOS__
+  kmlText = ocpnios_ClipboardText();
+#else
   if (!wxTheClipboard->IsOpened())
     if (!wxTheClipboard->Open()) return KML_PASTE_INVALID;
 
@@ -209,6 +215,7 @@ KmlPastebufferType Kml::ParsePasteBuffer() {
   wxTheClipboard->GetData(data);
   kmlText = data.GetText();
   wxTheClipboard->Close();
+#endif
 
   if (kmlText.Find("<kml") == wxNOT_FOUND) return KML_PASTE_INVALID;
 

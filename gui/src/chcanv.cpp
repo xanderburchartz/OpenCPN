@@ -11190,7 +11190,12 @@ void pupHandler_PasteWaypoint() {
     pWayPointMan->AddRoutePoint(newPoint);
     if (pRouteManagerDialog && pRouteManagerDialog->IsShown())
       pRouteManagerDialog->UpdateWptListCtrl();
+#ifdef __OCPN__IOS__
+    // The warning is for a point that is not visible at this scale.
+    if (!RoutePointGui(*newPoint).IsVisibleSelectable(g_focusCanvas))
+#else
     if (RoutePointGui(*newPoint).IsVisibleSelectable(g_focusCanvas))
+#endif
       RoutePointGui(*newPoint).ShowScaleWarningMessage(g_focusCanvas);
   }
 
@@ -11316,7 +11321,11 @@ void pupHandler_PasteRoute() {
     top_frame::Get()->InvalidateAllGL();
     top_frame::Get()->RefreshAllCanvas(false);
   }
+#ifdef __OCPN__IOS__
+  if (!RoutePointGui(*newPoint).IsVisibleSelectable(g_focusCanvas))
+#else
   if (RoutePointGui(*newPoint).IsVisibleSelectable(g_focusCanvas))
+#endif
     RoutePointGui(*newPoint).ShowScaleWarningMessage(g_focusCanvas);
 }
 

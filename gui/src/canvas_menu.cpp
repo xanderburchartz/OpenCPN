@@ -95,6 +95,7 @@
 // iOS: "Drop Mark at Boat" was only in the menu bar, which iOS does not have.
 // Own id above the group range (ID_DEF_MENU_GROUPBASE grows dynamically).
 static const int ID_IOS_MENU_DROP_WP_BOAT = 31900;
+static const int ID_IOS_MENU_PASTE = 31901;
 #endif
 
 enum {
@@ -556,6 +557,12 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
         g_pRouteMan->GetCurrentXTEToActivePoint() > 0.)
       MenuAppend1(contextMenu, ID_DEF_ZERO_XTE, _("Zero XTE"));
 
+#ifdef __OCPN__IOS__
+    // Reading the clipboard makes iOS ask the user for permission, so it is
+    // read only when Paste is chosen.
+    if (ocpnios_ClipboardHasText())
+      MenuAppend1(contextMenu, ID_IOS_MENU_PASTE, _("Paste"));
+#else
     Kml *kml = new Kml;
     int pasteBuffer = kml->ParsePasteBuffer();
     if (pasteBuffer != KML_PASTE_INVALID) {
@@ -580,6 +587,7 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
       }
     }
     delete kml;
+#endif
 
     if (!parent->GetVP().b_quilt && parent->m_singleChart &&
         (parent->m_singleChart->GetChartType() == CHART_TYPE_CM93COMP)) {
@@ -1249,6 +1257,10 @@ void CanvasMenuHandler::PopupMenuHandler(wxCommandEvent &event) {
 #ifdef __OCPN__IOS__
     case ID_IOS_MENU_DROP_WP_BOAT:
       top_frame::Get()->DropMarker(true);
+      break;
+
+    case ID_IOS_MENU_PASTE:
+      ocpnios_PasteOnChart(parent);
       break;
 #endif
 

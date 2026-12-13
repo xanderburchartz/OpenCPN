@@ -70,6 +70,11 @@ void ocpnios_ChartBarInfo(ChartCanvas* cc, int key,
 void ocpnios_ChartBarKeyText(ocpnDC& dc, const wxRect& key, int y, int family,
                              int type, int scale, bool active,
                              bool eclipsed);
+/** Whether there is text on the clipboard, without reading it: iOS asks the user
+ * before an app reads what another app copied. */
+bool ocpnios_ClipboardHasText();
+/** The text on the clipboard, read once for each thing copied. */
+wxString ocpnios_ClipboardText();
 void ocpnios_ConfigLocaleResetOnce(MyConfig* cfg);
 void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
 void ocpnios_ConnEditLayout(wxWindow* edit_panel);
@@ -109,6 +114,8 @@ int ocpnios_ChartBarInsetBottom(wxWindow* canvas);
 int ocpnios_ChartBarKeyHeight(int height);
 int ocpnios_OverlayInsetLeft(wxWindow* canvas, int top, int bottom);
 int ocpnios_OverlayInsetRight(wxWindow* canvas, int top, int bottom);
+/** Paste in the chart's menu: the waypoint, route or track on the clipboard. */
+void ocpnios_PasteOnChart(ChartCanvas* cc);
 wxColour ocpnios_PluginCardBg();
 wxColour ocpnios_PluginPageBg();
 wxString ocpnios_PluginWrap(wxWindow* win, const wxString& text, int width);
