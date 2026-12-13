@@ -971,7 +971,11 @@ int dashboard_pi::GetPlugInVersionMinor() { return PLUGIN_VERSION_MINOR; }
 
 wxBitmap *dashboard_pi::GetPlugInBitmap() { return _img_dashboard_pi; }
 
+#ifdef __OCPN__IOS__  // not translated: the loader knows the plugin by this name
+wxString dashboard_pi::GetCommonName() { return _T("Dashboard"); }
+#else
 wxString dashboard_pi::GetCommonName() { return _("Dashboard"); }
+#endif
 
 wxString dashboard_pi::GetShortDescription() {
   return _("Dashboard PlugIn for OpenCPN");

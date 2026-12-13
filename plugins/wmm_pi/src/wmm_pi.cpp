@@ -293,7 +293,11 @@ int WmmPi::GetPlugInVersionMinor() { return PLUGIN_VERSION_MINOR; }
 
 wxBitmap *WmmPi::GetPlugInBitmap() { return _img_wmm_pi; }
 
+#ifdef __OCPN__IOS__  // not translated: the loader knows the plugin by this name
+wxString WmmPi::GetCommonName() { return _T("WMM"); }
+#else
 wxString WmmPi::GetCommonName() { return _("WMM"); }
+#endif
 
 wxString WmmPi::GetShortDescription() {
   return _("World Magnetic Model PlugIn for OpenCPN");

@@ -345,7 +345,11 @@ int chartdldr_pi::GetPlugInVersionMinor() { return PLUGIN_VERSION_MINOR; }
 
 wxBitmap *chartdldr_pi::GetPlugInBitmap() { return _img_chartdldr_pi; }
 
+#ifdef __OCPN__IOS__  // not translated: the loader knows the plugin by this name
+wxString chartdldr_pi::GetCommonName() { return _T("ChartDownloader"); }
+#else
 wxString chartdldr_pi::GetCommonName() { return _("ChartDownloader"); }
+#endif
 
 wxString chartdldr_pi::GetShortDescription() {
   return _("Chart Downloader PlugIn for OpenCPN");
