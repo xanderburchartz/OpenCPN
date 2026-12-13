@@ -744,6 +744,11 @@ wxString getUsrHeightUnit_Plugin(int unit) { return getUsrHeightUnit(unit); }
 
 double fromDMM_PlugIn(wxString sdms) { return fromDMM(sdms); }
 
+#ifdef __OCPN__IOS__
+// The coast of the basemap, with an index (app/ios/coast_ios.cpp).
+bool ocpnios_CrossesLand(double lat1, double lon1, double lat2, double lon2);
+#endif
+
 bool PlugIn_GSHHS_CrossesLand(double lat1, double lon1, double lat2,
                               double lon2) {
   // TODO: Enable call to gShapeBasemap.CrossesLand after fixing performance
@@ -751,6 +756,9 @@ bool PlugIn_GSHHS_CrossesLand(double lat1, double lon1, double lat2,
   //   return gShapeBasemap.CrossesLand(lat1, lon1, lat2, lon2);
   // } else {
   //  Fall back to the GSHHS data.
+#ifdef __OCPN__IOS__
+  return ocpnios_CrossesLand(lat1, lon1, lat2, lon2);
+#endif
   return gshhsCrossesLand(lat1, lon1, lat2, lon2);
   //}
 }
