@@ -78,6 +78,9 @@ public:
               long style = SYMBOL_GOTOPOS_STYLE);
 
   void SetCanvas(AbstractChartCanvas* canvas) { m_hostCanvas = canvas; }
+#ifdef __OCPN__IOS__
+  AbstractChartCanvas* GetCanvas() const { return m_hostCanvas; }
+#endif
   void SetColorScheme(ColorScheme cs);
 
   void CreateControls();

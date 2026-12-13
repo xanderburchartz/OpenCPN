@@ -1058,10 +1058,24 @@ void MarkInfoDlg::OnSelectScaMinExt(wxCommandEvent& event) {
   }
 }
 
+#ifdef __OCPN__IOS__
+/** The field's position; the stored one, with all its digits, if not edited. */
+static double FieldPosition(const wxTextCtrl* field, int NEflag,
+                            double stored) {
+  const wxString text = field->GetValue();
+  return text == ::toSDMM(NEflag, stored) ? stored : fromDMM(text);
+}
+#endif
+
 void MarkInfoDlg::OnPositionCtlUpdated(wxCommandEvent& event) {
   // Fetch the control values, convert to degrees
+#ifdef __OCPN__IOS__
+  double lat = FieldPosition(m_textLatitude, 1, m_pRoutePoint->m_lat);
+  double lon = FieldPosition(m_textLongitude, 2, m_pRoutePoint->m_lon);
+#else
   double lat = fromDMM(m_textLatitude->GetValue());
   double lon = fromDMM(m_textLongitude->GetValue());
+#endif
   if (!m_pRoutePoint->m_bIsInLayer) {
     m_pRoutePoint->SetPosition(lat, lon);
     pSelect->ModifySelectablePoint(lat, lon, (void*)m_pRoutePoint,
@@ -1689,8 +1703,14 @@ bool MarkInfoDlg::SaveChanges() {
     m_pRoutePoint->m_MarkDescription = m_textDescription->GetValue();
     m_pRoutePoint->SetVisible(m_checkBoxVisible->GetValue());
     m_pRoutePoint->m_bShowName = m_checkBoxShowName->GetValue();
+#ifdef __OCPN__IOS__
+    m_pRoutePoint->SetPosition(
+        FieldPosition(m_textLatitude, 1, m_pRoutePoint->m_lat),
+        FieldPosition(m_textLongitude, 2, m_pRoutePoint->m_lon));
+#else
     m_pRoutePoint->SetPosition(fromDMM(m_textLatitude->GetValue()),
                                fromDMM(m_textLongitude->GetValue()));
+#endif
     wxString* icon_name =
         pWayPointMan->GetIconKey(m_bcomboBoxIcon->GetSelection());
     if (icon_name && icon_name->Length())

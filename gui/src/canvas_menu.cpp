@@ -1356,7 +1356,9 @@ void CanvasMenuHandler::PopupMenuHandler(wxCommandEvent &event) {
                                         // Go To Position Dialog
         pGoToPositionDialog = new GoToPositionDialog(parent);
       pGoToPositionDialog->SetCanvas(parent);
+#ifndef __OCPN__IOS__  // iOS asks the user when an app reads the clipboard
       pGoToPositionDialog->CheckPasteBufferForPosition();
+#endif
       pGoToPositionDialog->Show();
       break;
 
