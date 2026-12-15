@@ -1841,6 +1841,13 @@ double Quilt::GetBestStartScale(int dbi_ref_hint, const ViewPort &vp_in) {
       }
     }
   }
+#ifdef __OCPN__IOS__
+  // iOS: chart_scale comes from the true scale (ChartCanvas::SetViewPoint),
+  // not from view_scale_ppm, so convert by the ratio; dividing the canvas
+  // scale factor by it gave another scale even when nothing was clamped.
+  if (proposed_scale_onscreen > 0 && vp_in.chart_scale > 0)
+    return vp_in.view_scale_ppm * vp_in.chart_scale / proposed_scale_onscreen;
+#endif
   return m_parent->GetCanvasScaleFactor() / proposed_scale_onscreen;
 }
 

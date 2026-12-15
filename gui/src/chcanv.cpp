@@ -1382,6 +1382,11 @@ void ChartCanvas::SetGroupIndex(int index, bool autoSwitch) {
   int current_chart_native_scale = GetCanvasChartNativeScale();
   ViewPort vp = GetVP();
 
+#ifdef __OCPN__IOS__
+  // iOS: Options calls this with the same group after every Done; only a real
+  // group change may give the chart a new scale.
+  const bool group_changed = new_index != m_groupIndex;
+#endif
   m_groupIndex = new_index;
 
   // Are there  ENCs in this group
@@ -1408,7 +1413,11 @@ void ChartCanvas::SetGroupIndex(int index, bool autoSwitch) {
   int dbi_hint = FindClosestCanvasChartdbIndex(current_chart_native_scale);
 
   // If a new reference chart is indicated, set a good scale for it.
+#ifdef __OCPN__IOS__
+  if (group_changed && ((dbi_now != dbi_hint) || !GetQuiltMode())) {
+#else
   if ((dbi_now != dbi_hint) || !GetQuiltMode()) {
+#endif
     double best_scale = GetBestStartScale(dbi_hint, vp);
     SetVPScale(best_scale);
   }
