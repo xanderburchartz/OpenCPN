@@ -31,6 +31,8 @@
 #include <stdexcept>
 
 #include <wx/log.h>
+#include <atomic>
+#include <chrono>
 
 // #include <wx/xml/xml.h>
 
@@ -149,6 +151,7 @@ public:
   JobQueueCTE() {}
   void Push(std::shared_ptr<ChartTableEntryJobTicket> job) {
     std::lock_guard<std::mutex> lock(m_mutex);
+    if (m_closed) return;
     m_queue.push(job);
     m_cv.notify_one();
   }
@@ -173,16 +176,59 @@ public:
     pending_events = 0;
   }
 
+  /**
+   * Close the queue for good when its chart database goes away: drop the
+   * waiting jobs and post no more events. Then wait up to timeout_ms for the
+   * running workers to finish their job. Returns false on a timeout.
+   */
+  bool Close(int timeout_ms) {
+    std::unique_lock<std::mutex> lock(m_mutex);
+    m_closed = true;
+    m_shutdown = true;
+    std::queue<std::shared_ptr<ChartTableEntryJobTicket>>().swap(m_queue);
+    m_cv.notify_all();
+    return m_cv.wait_for(lock, std::chrono::milliseconds(timeout_ms),
+                         [&] { return m_live_workers == 0; });
+  }
+  bool IsClosed() {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_closed;
+  }
+
+  /** Queue the event of a finished job, unless the queue was closed. */
+  void PostEvent(wxEvtHandler* target, wxEvent* evt) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    if (m_closed) {
+      delete evt;
+      return;
+    }
+    wxQueueEvent(target, evt);
+    pending_events++;
+  }
+
   void AddWorker() { n_workers++; }
   int GetWorkerCount() { return n_workers; }
   std::atomic<int> pending_events{0};
+
+  /** Count the worker threads that are alive, for Close(). */
+  void WorkerStarted() {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_live_workers++;
+  }
+  void WorkerDone() {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_live_workers--;
+    m_cv.notify_all();
+  }
 
 private:
   std::queue<std::shared_ptr<ChartTableEntryJobTicket>> m_queue;
   std::mutex m_mutex;
   std::condition_variable m_cv;
   bool m_shutdown = false;
+  bool m_closed = false;
   int n_workers = 0;
+  int m_live_workers = 0;
 };
 
 #ifndef __ANDROID__
@@ -193,8 +239,11 @@ private:
 
 class PoolWorkerThread : public wxThread {
 public:
-  PoolWorkerThread(JobQueueCTE& queue, wxEvtHandler* target)
+  // The thread shares the queue, so the queue outlives a chart database that
+  // is deleted while the thread still runs.
+  PoolWorkerThread(std::shared_ptr<JobQueueCTE> queue, wxEvtHandler* target)
       : wxThread(wxTHREAD_DETACHED), m_queue(queue), m_target(target) {
+    m_queue->WorkerStarted();
     printf("New thread\n");
   }
 
@@ -202,12 +251,14 @@ protected:
   ExitCode Entry() override {
     std::shared_ptr<ChartTableEntryJobTicket> job;
 
-    while (m_queue.Pop(job)) {
+    while (m_queue->Pop(job)) {
       // Throttle event generation
-      while (m_queue.pending_events.load(std::memory_order_relaxed) >
-             kMAX_EVENT_THROTTLE) {
+      while (m_queue->pending_events.load(std::memory_order_relaxed) >
+                 kMAX_EVENT_THROTTLE &&
+             !m_queue->IsClosed()) {
         wxMilliSleep(1);
       }
+      if (m_queue->IsClosed()) break;
 
       // A throwing job must still post its event, or the main thread waits
       // forever for it.
@@ -226,15 +277,16 @@ protected:
       auto* evt =
           new OCPN_ChartTableEntryThreadEvent(wxEVT_OCPN_CHARTTABLEENTRYTHREAD);
       evt->SetTicket(job);
-      wxQueueEvent(m_target, evt);
-      m_queue.pending_events++;
+      m_queue->PostEvent(m_target, evt);
     }
 
+    job.reset();
+    m_queue->WorkerDone();
     return 0;
   }
 
 private:
-  JobQueueCTE& m_queue;
+  std::shared_ptr<JobQueueCTE> m_queue;
   wxEvtHandler* m_target;
 };
 

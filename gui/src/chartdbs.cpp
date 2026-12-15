@@ -1088,6 +1088,16 @@ ChartDatabase::ChartDatabase() {
   UpdateChartClassDescriptorArray();
 }
 
+ChartDatabase::~ChartDatabase() { StopWorkerThreads(); }
+
+void ChartDatabase::StopWorkerThreads() {
+  // Worker threads may still be reading charts. Let them post nothing more to
+  // this database, and wait a while for a running job to end: the job uses
+  // the global ChartData.
+  m_pool->Close(3000);
+  m_pool_deferred->Close(3000);
+}
+
 void ChartDatabase::OnDBSProgressUpdate(wxCommandEvent &evt) {}
 
 void ChartDatabase::OnUpdateComplete(wxTimerEvent &event) {
@@ -1118,7 +1128,7 @@ void ChartDatabase::ProcessThreadQueueEmpty() {
     // Enqueue jobs
     for (auto &ticket_d : m_deferred_ticket_vector) {
       ticket_d->m_ticket_type = 0;
-      m_pool_deferred.Push(ticket_d);
+      m_pool_deferred->Push(ticket_d);
       m_jobsRemaining++;
     }
     m_deferred_ticket_vector.clear();
@@ -1134,11 +1144,11 @@ void ChartDatabase::ProcessThreadQueueEmpty() {
     // Start up the queued thread, if necessary
     if (m_jobsRemaining) {
       const int workerCount = 1;
-      if (m_pool_deferred.GetWorkerCount() < workerCount) {
-        int threads_needed = workerCount - m_pool_deferred.GetWorkerCount();
+      if (m_pool_deferred->GetWorkerCount() < workerCount) {
+        int threads_needed = workerCount - m_pool_deferred->GetWorkerCount();
         for (int i = 0; i < threads_needed; ++i) {
           (new PoolWorkerThread(m_pool_deferred, this))->Run();
-          m_pool_deferred.AddWorker();
+          m_pool_deferred->AddWorker();
         }
       }
     }
@@ -1221,12 +1231,12 @@ void ChartDatabase::OnEvtThread(OCPN_ChartTableEntryThreadEvent &event) {
   int remaining = --m_jobsRemaining;
 
   // Update throttle.
-  m_pool.pending_events--;
-  m_pool_deferred.pending_events--;
+  m_pool->pending_events--;
+  m_pool_deferred->pending_events--;
 
   if (remaining == 0) {
-    m_pool.Shutdown();
-    m_pool_deferred.Shutdown();
+    m_pool->Shutdown();
+    m_pool_deferred->Shutdown();
     m_progress_timer.Stop();
 
 #ifdef __ANDROID__
@@ -1954,11 +1964,11 @@ bool ChartDatabase::Update(ArrayOfCDI &dir_array, bool bForce,
 #ifdef __ANDROID__
     workerCount = 1;  // A little less stress on busy phones.
 #endif
-    if (m_pool.GetWorkerCount() < workerCount) {
-      int threads_needed = workerCount - m_pool.GetWorkerCount();
+    if (m_pool->GetWorkerCount() < workerCount) {
+      int threads_needed = workerCount - m_pool->GetWorkerCount();
       for (int i = 0; i < threads_needed; ++i) {
         (new PoolWorkerThread(m_pool, this))->Run();
-        m_pool.AddWorker();
+        m_pool->AddWorker();
       }
     }
   }
@@ -2581,7 +2591,7 @@ int ChartDatabase::SearchDirAndAddCharts(wxString &dir_name_base,
   // load the thread pool from the prepared array
   // Enqueue jobs
   for (auto &ticket : ticket_vector) {
-    m_pool.Push(ticket);
+    m_pool->Push(ticket);
     m_jobsRemaining++;
   }
 

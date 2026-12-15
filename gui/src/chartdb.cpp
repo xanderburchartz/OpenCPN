@@ -233,6 +233,7 @@ ChartDB::ChartDB() {
 }
 
 ChartDB::~ChartDB() {
+  StopWorkerThreads();
   //    Empty the cache
   PurgeCache();
 

@@ -306,10 +306,12 @@ WX_DECLARE_OBJARRAY(ChartTableEntry, ChartTable);
 class ChartDatabase : public wxEvtHandler {
 public:
   ChartDatabase();
-  virtual ~ChartDatabase() {};
+  virtual ~ChartDatabase();
 
   void OnEvtThread(OCPN_ChartTableEntryThreadEvent &event);
   void OnAnyEvent(wxEvent &event);
+  /** Stop the chart reading threads before the database goes away. */
+  void StopWorkerThreads();
 
   /**
    * Creates a new chart database from a list of directories.
@@ -441,8 +443,10 @@ private:
 
   LLBBox m_dummy_bbox;
   std::atomic<int> m_jobsRemaining{0};
-  JobQueueCTE m_pool;
-  JobQueueCTE m_pool_deferred;
+  // Shared with the worker threads, see PoolWorkerThread.
+  std::shared_ptr<JobQueueCTE> m_pool = std::make_shared<JobQueueCTE>();
+  std::shared_ptr<JobQueueCTE> m_pool_deferred =
+      std::make_shared<JobQueueCTE>();
 
   std::vector<std::shared_ptr<ChartTableEntryJobTicket>> m_ticket_vector;
   std::vector<std::shared_ptr<ChartTableEntryJobTicket>>
