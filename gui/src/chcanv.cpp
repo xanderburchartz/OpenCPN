@@ -11544,6 +11544,9 @@ void ChartCanvas::ShowGlobalToolbar() {
 }
 
 void ChartCanvas::ShowAISTargetList() {
+#ifdef __OCPN__IOS__
+  if (ocpnios_ShowShipsList(this)) return;
+#endif
   if (NULL == g_pAISTargetList) {  // There is one global instance of the Dialog
     g_pAISTargetList = new AISTargetListDialog(parent_frame, g_pauimgr, g_pAIS);
   }

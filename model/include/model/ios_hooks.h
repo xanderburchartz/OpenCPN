@@ -140,6 +140,8 @@ void ocpnios_DeactivateRoute();
 wxColour ocpnios_ScaleBarColour(const wxColour& colour);
 void ocpnios_ShowBusyHud();
 bool ocpnios_ShowNavWarning(wxWindow* parent, const wxString& message);
+/** The AIS target list as an iOS card; false: OpenCPN's own list. */
+bool ocpnios_ShowShipsList(ChartCanvas* cc);
 void ocpnios_ShowStartupBusy();
 /** \a path without the part that changes when the app is updated. Only for use
  * in the name of a cached file. */
