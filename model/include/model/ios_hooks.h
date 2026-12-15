@@ -47,6 +47,7 @@ class wxDC;
 class wxDialog;
 class wxFrame;
 class wxGridCellRenderer;
+class wxImage;
 class wxPanel;
 class wxRect;
 class wxScrolledWindow;
@@ -95,6 +96,9 @@ wxString ocpnios_IconCacheDir(const wxString& dir);
  * options (or the user setting). An empty string: use the core's own format. */
 wxString ocpnios_LocalizedDateTime(const DateTimeFormatOptions& options,
                                    const wxDateTime& date_time);
+/** The colour of a mark's name: at night a dark colour becomes the dim red of
+ * the night icons (ocpnios_NightIcon), else `colour` as it is. */
+wxColour ocpnios_MarkNameColour(const wxColour& colour);
 void ocpnios_MapBundleDataPath(wxString& val);
 /** Changes a path in the data container the app had before its last update to
  * the current container. Returns false if \a path is not in there. */
@@ -108,6 +112,10 @@ void ocpnios_NetmaskRowLayout(wxPanel* row, wxStaticText* text,
 wxGridCellRenderer* ocpnios_NewSwitchCellRenderer();
 void ocpnios_NmeaFilterRowLayout(wxPanel* row, wxCheckBox*& checkbox,
                                  wxTextCtrl*& filter_period);
+/** A waypoint or mark icon for the night colour scheme: dimmed as
+ * WayPointman::CreateDimImage, but black and dark grey parts become a dim red,
+ * so that a black icon stays visible on the dark chart. */
+wxImage ocpnios_NightIcon(const wxImage& image);
 void ocpnios_OnStartupDone();
 /** Height of the home indicator strip under the chart bar, in canvas pixels
  * (the chart itself runs under it to the screen edge). */

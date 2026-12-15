@@ -33,6 +33,7 @@
 #include "model/cutil.h"
 #include "model/georef.h"
 #include "model/gui_vars.h"
+#include "model/ios_hooks.h"
 #include "model/multiplexer.h"
 #include "model/route.h"
 #include "model/routeman.h"
@@ -125,6 +126,9 @@ void RoutePointGui::Draw(ocpnDC &dc, ChartCanvas *canvas, wxPoint *rpn,
           false, dFont->GetFaceName());
 
       m_point.m_FontColor = FontMgr::Get().GetFontColor(_("Marks"));
+#ifdef __OCPN__IOS__
+      m_point.m_FontColor = ocpnios_MarkNameColour(m_point.m_FontColor);
+#endif
       m_point.CalculateNameExtents();
     }
 
@@ -303,6 +307,9 @@ void RoutePointGui::DrawGL(ViewPort &vp, ChartCanvas *canvas, ocpnDC &dc,
           false, dFont->GetFaceName());
 
       m_point.m_FontColor = FontMgr::Get().GetFontColor(_("Marks"));
+#ifdef __OCPN__IOS__
+      m_point.m_FontColor = ocpnios_MarkNameColour(m_point.m_FontColor);
+#endif
       if (m_point.m_iTextTexture) {
         glDeleteTextures(1, &m_point.m_iTextTexture);
         m_point.m_iTextTexture = 0;

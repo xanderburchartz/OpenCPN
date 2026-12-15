@@ -38,6 +38,7 @@
 #include "model/base_platform.h"
 #include "model/config_vars.h"
 #include "model/cutil.h"
+#include "model/ios_hooks.h"
 #include "model/MarkIcon.h"
 #include "model/route_point.h"
 #include "model/svg_utils.h"
@@ -497,7 +498,11 @@ void WayPointmanGui::ReloadAllIcons(double displayDPmm) {
       dim_image = m_waypoint_man.CreateDimImage(pmi->iconImage, .50);
       pmi->iconImage = dim_image;
     } else if (m_waypoint_man.m_cs == GLOBAL_COLOR_SCHEME_NIGHT) {
+#ifdef __OCPN__IOS__
+      dim_image = ocpnios_NightIcon(pmi->iconImage);
+#else
       dim_image = m_waypoint_man.CreateDimImage(pmi->iconImage, .20);
+#endif
       pmi->iconImage = dim_image;
     } else {
       continue;
