@@ -69,6 +69,9 @@
 #ifdef __OCPN__IOS__
 #include <wx/stdpaths.h>
 wxString ocpnios_DisplayPath(const wxString &path);  // app/ios/display_path.cpp
+// app/ios/chartdldr_ios.cpp: fetch a catalogue without a download window.
+_OCPN_DLStatus ocpnios_FetchCatalogue(const wxString &url,
+                                      const wxString &path);
 #endif
 
 #ifdef __ANDROID__
@@ -1078,6 +1081,11 @@ void ChartDldrPanelImpl::UpdateChartList(wxCommandEvent &event) {
   wxFileName tfn = wxFileName::CreateTempFileName(fn.GetFullPath());
   wxString file_URI = tfn.GetFullPath();
 
+#ifdef __OCPN__IOS__
+  // iOS: no download window; the app shows the progress in the catalogue's
+  // row, and a tap there stops it.
+  _OCPN_DLStatus ret = ocpnios_FetchCatalogue(cs->GetUrl(), file_URI);
+#else
   _OCPN_DLStatus ret = OCPN_downloadFile(
       cs->GetUrl(), file_URI, _("Downloading file"),
       _("Reading Headers: ") + url.BuildURI(), wxNullBitmap, this,
@@ -1086,6 +1094,7 @@ void ChartDldrPanelImpl::UpdateChartList(wxCommandEvent &event) {
           OCPN_DLDS_URL | OCPN_DLDS_CAN_PAUSE | OCPN_DLDS_CAN_ABORT |
           OCPN_DLDS_AUTO_CLOSE,
       10);
+#endif
 
   bok = wxCopyFile(tfn.GetFullPath(), fn.GetFullPath());
   wxRemoveFile(tfn.GetFullPath());

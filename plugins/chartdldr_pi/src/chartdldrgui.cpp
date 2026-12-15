@@ -172,6 +172,19 @@ wxString ocpnios_DisplayPath(const wxString& path);  // app/ios/display_path.cpp
 static wxString IosShownDir(const wxString& dir) {
   return ocpnios_DisplayPath(dir);
 }
+
+// iOS: the chart list without an idle pass over its rows. A large catalogue
+// (NOAA, over 7000 charts) gives tens of thousands of row windows, and the
+// idle pass that visits each of them after every event kept the app busy and
+// made scrolling stutter. The rows handle no idle or UI update events.
+class ChartListWindow : public wxScrolledWindow {
+public:
+  using wxScrolledWindow::wxScrolledWindow;
+  bool SendIdleEvents(wxIdleEvent& event) override {
+    OnInternalIdle();
+    return false;
+  }
+};
 #endif
 
 void DLDR_OCPNChartDirPanel::SetText(wxString text) {
@@ -615,8 +628,13 @@ ChartDldrPanel::ChartDldrPanel(wxWindow* parent, wxWindowID id,
 
 #else
 
+#ifdef __OCPN__IOS__
+  m_scrollWinChartList = new ChartListWindow(
+      chartsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+#else
   m_scrollWinChartList = new wxScrolledWindow(
       chartsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+#endif
 #ifdef __OCPN__IOS__
   chartsPanelBoxSizer->Add(m_scrollWinChartList, 1, wxEXPAND);  // fill the rest
 #else
@@ -876,7 +894,10 @@ void ChartDldrPanel::OnSize(wxSizeEvent& event) {
   // small minimum height instead; the list fills the rest of the tab
   // (proportion 1 in the constructor) and the buttons below stay visible.
   m_lbChartSources->SetMinSize(wxSize(-1, 160));
-  m_scrollWinChartList->SetMinSize(wxSize(-1, 160));
+  // The iOS layer sizes the chart list to its rows. Set back to 160 on every
+  // resize, a list of thousands of charts was laid out again each time.
+  if (m_scrollWinChartList->GetMinSize().y < 160)
+    m_scrollWinChartList->SetMinSize(wxSize(-1, 160));
   Layout();
   event.Skip();
   return;
