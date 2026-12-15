@@ -61,6 +61,11 @@ public:
 
   DriverStats GetStats() const;
 
+#ifdef __OCPN__IOS__
+  /** iOS: the server name, looked up by the websocket at every attempt. */
+  std::string m_host;
+#endif
+
 private:
   wxIPV4address m_address;
   wxEvtHandler* m_consumer;
@@ -78,7 +83,11 @@ static const wxEventTypeTag<CommDriverSignalKNet::InputEvt> SignalkEvtType(
 
 static wxIPV4address ParamsIpAddress(const ConnectionParams& params) {
   wxIPV4address addr;
+#ifndef __OCPN__IOS__
+  // iOS: no lookup of the name here, it stopped the app for seconds when the
+  // name did not exist; IoThread::Run() uses the name.
   addr.Hostname(params.network_address);
+#endif
   addr.Service(params.network_port);
   return addr;
 }
@@ -124,7 +133,15 @@ void CommDriverSignalKNet::IoThread::Run() {
   }
 
   // Craft the address strings
+#ifdef __OCPN__IOS__
+  // iOS: hand the name itself to the websocket, which looks it up in its own
+  // thread at every connection attempt. An address looked up once stayed
+  // 0.0.0.0 when the name could not be found at the start, and no later
+  // attempt connected.
+  wxString host = wxString(m_host).Trim().Trim(false);
+#else
   wxString host = m_address.IPAddress();
+#endif
   int port = m_address.Service();
   std::stringstream wsAddress;
   wsAddress << "ws://" << host << ":" << port
@@ -197,6 +214,9 @@ CommDriverSignalKNet::CommDriverSignalKNet(const ConnectionParams* params,
   Bind(SignalkEvtType, &CommDriverSignalKNet::HandleSkSentence, this);
 
   m_socketread_watchdog_timer.SetOwner(this, kTimerSocket);
+#ifdef __OCPN__IOS__
+  m_io_thread->m_host = params->network_address.ToStdString();
+#endif
 
   // Dummy Driver Stats, may be polled before worker thread is active
   m_driver_stats.driver_bus = NavAddr::Bus::Signalk;
