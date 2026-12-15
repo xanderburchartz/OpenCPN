@@ -45,6 +45,9 @@
 #include "model/ais_decoder.h"
 #include "model/ais_state_vars.h"
 #include "model/ais_target_data.h"
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 #include "model/cutil.h"
 #include "model/georef.h"
 #include "model/gui_vars.h"
@@ -1075,6 +1078,11 @@ static void AISDrawTarget(AisTargetData *td, ocpnDC &dc, ViewPort &vp,
     double tcpa_lat, tcpa_lon;
     ll_gc_ll(td->Lat_projected, td->Lon_projected, td->COG,
              target_sog * td->TCPA / 60., &tcpa_lat, &tcpa_lon);
+#ifdef __OCPN__IOS__
+    double curved_own_lat, curved_own_lon;
+    const bool curved_cpa = ocpnios_CPAPoints(td, &tcpa_lat, &tcpa_lon,
+                                              &curved_own_lat, &curved_own_lon);
+#endif
     wxPoint tCPAPoint;
     wxPoint TPoint = TargetPoint;
     GetCanvasPointPix(vp, cp, tcpa_lat, tcpa_lon, &tCPAPoint);
@@ -1102,6 +1110,12 @@ static void AISDrawTarget(AisTargetData *td, ocpnDC &dc, ViewPort &vp,
     } else {
       ll_gc_ll(gLat, gLon, gCog, gSog * td->TCPA / 60., &ocpa_lat, &ocpa_lon);
     }
+#ifdef __OCPN__IOS__
+    if (curved_cpa) {
+      ocpa_lat = curved_own_lat;
+      ocpa_lon = curved_own_lon;
+    }
+#endif
 
     wxPoint oCPAPoint;
 
@@ -1181,7 +1195,11 @@ static void AISDrawTarget(AisTargetData *td, ocpnDC &dc, ViewPort &vp,
 
   //       Render the COG line if the speed is greater than moored speed defined
   //       by ais options dialog
-  if ((g_bShowCOG) && (target_sog > g_SOGminCOG_kts) && td->b_active) {
+  bool draw_cog_line = g_bShowCOG;
+#ifdef __OCPN__IOS__
+  if (ocpnios_CurveReplacesCourseLine(td)) draw_cog_line = false;
+#endif
+  if ((draw_cog_line) && (target_sog > g_SOGminCOG_kts) && td->b_active) {
     int pixx = TargetPoint.x;
     int pixy = TargetPoint.y;
     int pixx1 = PredPoint.x;

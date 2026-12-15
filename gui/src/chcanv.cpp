@@ -6155,7 +6155,11 @@ void ChartCanvas::ShipIndicatorsDraw(ocpnDC &dc, int img_height,
   float lpp = sqrtf(powf((float)(lPredPoint.x - lShipMidPoint.x), 2) +
                     powf((float)(lPredPoint.y - lShipMidPoint.y), 2));
 
-  if (lpp >= img_height / 2) {
+  bool draw_cog_line = lpp >= img_height / 2;
+#ifdef __OCPN__IOS__
+  if (ocpnios_OwnCurveReplacesCourseLine()) draw_cog_line = false;
+#endif
+  if (draw_cog_line) {
     box.SetFromSegment(gLat, gLon, pred_lat, pred_lon);
     if (!GetVP().GetBBox().IntersectOut(box) && !std::isnan(gCog) &&
         !std::isnan(gSog)) {

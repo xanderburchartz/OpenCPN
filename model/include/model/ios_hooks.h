@@ -31,6 +31,7 @@
 
 #include <vector>
 
+class AisTargetData;
 class ChartCanvas;
 class LLRegion;
 struct DateTimeFormatOptions;
@@ -151,6 +152,21 @@ struct ocpnios_StaticPlugin {
 const ocpnios_StaticPlugin* ocpnios_StaticPlugins();
 const ocpnios_StaticPlugin* ocpnios_FindStaticPlugin(const char* file_name);
 }
+
+// CPA with the rate of turn, as the built-in Course Predictor draws the curved
+// course lines (app/ios/cpa_turn.cpp).
+/** CPA and TCPA of \a target along the curved courses; false when neither
+ * ship has a curved line, and the straight calculation applies. */
+bool ocpnios_CurvedCPA(AisTargetData* target);
+/** The CPA alarm limit for \a target: a little more while it is in alarm on a
+ * curved CPA, so that a rate of turn about the limit does not make it flash. */
+double ocpnios_CPAWarnLimit(const AisTargetData* target, double limit);
+/** Where the two ships are at the CPA, when it was found along the curves. */
+bool ocpnios_CPAPoints(const AisTargetData* target, double* target_lat,
+                       double* target_lon, double* own_lat, double* own_lon);
+/** The curved line takes the place of the straight course line. */
+bool ocpnios_CurveReplacesCourseLine(const AisTargetData* target);
+bool ocpnios_OwnCurveReplacesCourseLine();
 
 #endif  // __OCPN__IOS__
 

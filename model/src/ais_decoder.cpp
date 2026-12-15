@@ -55,6 +55,9 @@
 
 #include "model/ais_decoder.h"
 #include "model/ais_state_vars.h"
+#ifdef __OCPN__IOS__
+#include "model/ios_hooks.h"
+#endif
 #include "model/meteo_points.h"
 #include "model/ais_target_data.h"
 #include "model/comm_navmsg_bus.h"
@@ -3929,10 +3932,15 @@ void AisDecoder::UpdateAllAlarms() {
     std::shared_ptr<AisTargetData> td = it.second;
 
     if (td) {
+#ifdef __OCPN__IOS__
+      const double cpa_warn_nm = ocpnios_CPAWarnLimit(td.get(), g_CPAWarn_NM);
+#else
+      const double cpa_warn_nm = g_CPAWarn_NM;
+#endif
       //  Maintain General Alert
       if (!m_bGeneralAlert) {
         //    Quick check on basic condition
-        if ((td->CPA < g_CPAWarn_NM) && (td->TCPA > 0) &&
+        if ((td->CPA < cpa_warn_nm) && (td->TCPA > 0) &&
             (td->Class != AIS_ATON) && (td->Class != AIS_BASE))
           m_bGeneralAlert = true;
 
@@ -3993,7 +4001,7 @@ void AisDecoder::UpdateAllAlarms() {
           }
         }
 
-        if ((td->CPA < g_CPAWarn_NM) && (td->TCPA > 0) &&
+        if ((td->CPA < cpa_warn_nm) && (td->TCPA > 0) &&
             (td->Class != AIS_ATON) && (td->Class != AIS_BASE) &&
             (td->Class != AIS_METEO)) {
           if (g_bTCPA_Max) {
@@ -4132,6 +4140,10 @@ void AisDecoder::UpdateOneCPA(AisTargetData *ptarget) {
       return;
     }
   }
+
+#ifdef __OCPN__IOS__
+  if (ocpnios_CurvedCPA(ptarget)) return;
+#endif
 
   //    Express the SOGs as meters per hour
   double v0 = gSog * 1852.;
