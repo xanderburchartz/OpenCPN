@@ -5100,6 +5100,20 @@ void ChartCanvas::JumpToPosition(double lat, double lon, double scale_ppm) {
       Geodesic::GreatCircleDistBear(m_vLon, m_vLat, lon, lat, &gcDist, NULL,
                                     &gcBearingEnd);
       gcBearingEnd += 180;
+#ifdef __OCPN__IOS__
+      // iOS: the offset below took 1852 m per minute of latitude and no
+      // cos(lat) for longitude. Above about 45 degrees the point fell just
+      // outside half a canvas width, the second smooth jump was refused and
+      // the chart stopped there. Measure on the same ellipsoid as
+      // StartSmoothJump, a little inside, and jump plainly if it still fails.
+      double new_lat, new_lon;
+      Geodesic::GreatCircleTravel(lon, lat,
+                                  0.45 * GetCanvasWidth() / GetVPScale(),
+                                  gcBearingEnd, &new_lon, &new_lat);
+      SetViewPoint(new_lat, new_lon);
+      ReloadVP();
+      if (StartSmoothJump(lat, lon, scale_ppm)) return;
+#else
       double lat_offset = cos(gcBearingEnd * PI / 180.) * 0.5 *
                           GetCanvasWidth() / GetVPScale();  // meters
       double lon_offset =
@@ -5110,6 +5124,7 @@ void ChartCanvas::JumpToPosition(double lat, double lon, double scale_ppm) {
       ReloadVP();
       StartSmoothJump(lat, lon, scale_ppm);
       return;
+#endif
     }
   }
 
