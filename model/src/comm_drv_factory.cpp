@@ -154,12 +154,16 @@ void MakeCommDriver(const ConnectionParams* params) {
     }
 #endif
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__OCPN__IOS__)
+    // iOS: same driver; the iOS app layer (not in this repository) provides
+    // the sensors.
     case INTERNAL_GPS: {
       auto driver = std::make_unique<CommDriverN0183AndroidInt>(params, msgbus);
       registry.Activate(std::move(driver));
       break;
     }
+#endif
+#ifdef __ANDROID__
 
     case INTERNAL_BT: {
       auto driver = std::make_unique<CommDriverN0183AndroidBT>(params, msgbus);
