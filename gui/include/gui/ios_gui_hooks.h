@@ -28,8 +28,18 @@
 #ifdef __OCPN__IOS__
 
 class wxAuiManager;
+class wxScrolledWindow;
+class wxWindow;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
+
+/**
+ * Lays out the Route & Mark Manager for a phone; winr, wint, winw and winl
+ * are its button panels.
+ */
+void ocpnios_RmdFitButtons(wxWindow* dlg, int margin, wxScrolledWindow* winr,
+                           wxScrolledWindow* wint, wxScrolledWindow* winw,
+                           wxScrolledWindow* winl);
 
 #endif  // __OCPN__IOS__
 

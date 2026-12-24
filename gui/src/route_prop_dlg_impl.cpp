@@ -474,7 +474,42 @@ void RoutePropDlgImpl::UpdatePoints() {
     wxDataViewItem selection = m_dvlcWaypoints->GetSelection();
     if (selection.IsOk()) m_dvlcWaypoints->EnsureVisible(selection);
   }
+#ifdef __OCPN__IOS__
+  IosSizePointColumns();
+#endif
 }
+
+#ifdef __OCPN__IOS__
+// iOS: size the columns of the point list to their header and values, with a
+// margin, since the generic wxDataViewCtrl measures with a smaller font than
+// it draws with. Only when the values changed, and not for a column whose
+// width the user has changed.
+void RoutePropDlgImpl::IosSizePointColumns() {
+  const unsigned int ncol = m_dvlcWaypoints->GetColumnCount();
+  const unsigned int nrow = m_dvlcWaypoints->GetItemCount();
+  wxString values;
+  for (unsigned int r = 0; r < nrow; r++)
+    for (unsigned int c = 0; c < ncol; c++)
+      values << m_dvlcWaypoints->GetTextValue(r, c) << '\t';
+  if (values == m_iosPointsSized && m_iosColWidths.size() == ncol) return;
+  m_iosPointsSized = values;
+  m_iosColWidths.resize(ncol, -1);
+  for (unsigned int c = 0; c < ncol; c++) {
+    wxDataViewColumn* col = m_dvlcWaypoints->GetColumn(c);
+    if (m_iosColWidths[c] >= 0 && col->GetWidth() != m_iosColWidths[c])
+      continue;  // changed by the user
+    int w = m_dvlcWaypoints->GetTextExtent(col->GetTitle()).x;
+    for (unsigned int r = 0; r < nrow; r++)
+      w = wxMax(
+          w, m_dvlcWaypoints->GetTextExtent(m_dvlcWaypoints->GetTextValue(r, c))
+                 .x);
+    m_iosColWidths[c] = w * 13 / 10 + 2 * GetCharWidth();
+    col->SetWidth(m_iosColWidths[c]);
+    // For the same reason, no ellipsis.
+    if (col->GetRenderer()) col->GetRenderer()->DisableEllipsize();
+  }
+}
+#endif
 
 void RoutePropDlgImpl::SetRouteAndUpdate(Route* pR, bool only_points) {
   if (NULL == pR) return;

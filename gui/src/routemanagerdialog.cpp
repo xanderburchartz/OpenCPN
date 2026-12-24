@@ -78,6 +78,9 @@
 #include "styles.h"
 #include "top_frame.h"
 #include "model/svg_utils.h"
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
 #include "track_prop_dlg.h"
 
 #ifdef __ANDROID__
@@ -1001,6 +1004,10 @@ void RouteManagerDialog::Create() {
       wxCommandEventHandler(RouteManagerDialog::OnLayToggleListingClick), NULL,
       this);
 
+#ifdef __OCPN__IOS__
+  // iOS: the layout for a phone; iOS app layer.
+  ocpnios_RmdFitButtons(this, DIALOG_MARGIN, winr, wint, winw, winl);
+#endif
   RecalculateSize();
 
   int imageRefSize = m_charWidth * 2;  // g_Platform->GetDisplayDPmm() * 4;

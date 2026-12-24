@@ -26,6 +26,7 @@
 #define _ROUTEPROPDLGIMPL_H_
 
 #include <cmath>
+#include <vector>
 
 #include <wx/dataview.h>
 #include <wx/dvrenderers.h>
@@ -108,6 +109,13 @@ protected:
 
 private:
   void SaveGeometry();
+#ifdef __OCPN__IOS__
+  void IosSizePointColumns();
+  /** Values the point list columns were last sized to. */
+  wxString m_iosPointsSized;
+  /** Column widths last set by IosSizePointColumns(). */
+  std::vector<int> m_iosColWidths;
+#endif
   static bool instanceFlag;
   static RoutePropDlgImpl* single;
 
