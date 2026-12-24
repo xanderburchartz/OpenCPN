@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     name: iOS simulator arm64
     timeout-minutes: 90
 
@@ -37,7 +37,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: cache/ios
-          key: ${{ runner.os }}-${{ runner.arch }}-ios-deps-${{ hashFiles('ci/ios-deps.sh', 'buildios/*.patch') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ios-deps-cold-20261224-${{ hashFiles('ci/ios-deps.sh', 'buildios/*.patch') }}
 
       - name: Dependencies
         if: steps.cache.outputs.cache-hit != 'true'
