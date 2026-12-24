@@ -665,6 +665,14 @@ private:
   void CreatePanel_UI(size_t parent, int border_size, int group_item_spacing);
   void CreatePanel_Units(size_t parent, int border_size,
                          int group_item_spacing);
+#ifdef __OCPN__IOS__
+  /**
+   * iOS: adds the magnetic variation row to the compact units form; app
+   * layer. It must create pMagVar, which options.cpp uses afterwards.
+   */
+  void IosAddMagVarRow(wxScrolledWindow *panelUnits,
+                       wxFlexGridSizer *unitsSizer, int group_item_spacing);
+#endif
   void CreatePanel_Sounds(size_t parent, int border_size,
                           int group_item_spacing);
   void CreatePanel_Advanced(size_t parent, int border_size,

@@ -1224,7 +1224,14 @@ MMSI_Props_Panel::MMSI_Props_Panel(wxWindow* parent)
   m_pButtonNew->Connect(wxEVT_COMMAND_BUTTON_CLICKED,
                         wxCommandEventHandler(MMSI_Props_Panel::OnNewButton),
                         NULL, this);
+#ifdef __OCPN__IOS__
+  // iOS: the New button at full width below the list, which scrolls
+  // horizontally instead of the page.
+  m_pButtonNew->SetMinSize(wxSize(-1, -1));
+  topSizer->Add(m_pButtonNew, 0, wxEXPAND | wxTOP, 10);
+#else
   topSizer->Add(m_pButtonNew, 0, wxALIGN_RIGHT | wxALL, 0);
+#endif
 
   topSizer->Layout();
 
@@ -2041,14 +2048,27 @@ void options::CreatePanel_Ownship(size_t parent, int border_size,
   radarGrid->Add(m_colourOwnshipRangeRingColour, 0, wxALIGN_RIGHT, border_size);
 
   // ship to active
+#ifdef __OCPN__IOS__
+  // iOS: Style and Colour in two columns below the check box, so the page
+  // fits the width of a phone.
+  wxFlexGridSizer* shipToActiveGrid =
+      new wxFlexGridSizer(0, 2, group_item_spacing, group_item_spacing);
+#else
   wxFlexGridSizer* shipToActiveGrid =
       new wxFlexGridSizer(1, 5, group_item_spacing, group_item_spacing);
+#endif
   shipToActiveGrid->AddGrowableCol(1);
-  dispOptions->Add(shipToActiveGrid, 0, wxALL | wxEXPAND, border_size);
   pShowshipToActive = new wxCheckBox(itemPanelShip, wxID_ANY,
                                      _("Show direction to Active Waypoint"));
+#ifdef __OCPN__IOS__
+  // iOS: the check box as a full-width row; Style and Colour below it.
+  dispOptions->Add(pShowshipToActive, 0, wxALL | wxEXPAND, border_size);
+  dispOptions->Add(shipToActiveGrid, 0, wxALL | wxEXPAND, border_size);
+#else
+  dispOptions->Add(shipToActiveGrid, 0, wxALL | wxEXPAND, border_size);
   shipToActiveGrid->Add(pShowshipToActive, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT,
                         border_size);
+#endif
 
   wxStaticText* shipToActiveText1 =
       new wxStaticText(itemPanelShip, wxID_STATIC, _("Style"));
@@ -2136,10 +2156,16 @@ void options::CreatePanel_Ownship(size_t parent, int border_size,
   pTrackDaily = new wxCheckBox(itemPanelShip, ID_DAILYCHECKBOX,
                                _("Automatic Daily Tracks at midnight"));
 
+#ifdef __OCPN__IOS__
+  // iOS: the check box as a full-width row; the time below it.
+  trackSizer->Add(pTrackDaily, 0, wxALL | wxEXPAND, border_size);
+  trackSizer1->Add(0, 0, 1, wxEXPAND, 0);
+#else
   trackSizer1->Add(pTrackDaily, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT,
                    border_size);
 
   trackSizer1->Add(0, 0, 1, wxEXPAND, 0);
+#endif
 
 #if wxUSE_TIMEPICKCTRL
   pTrackDaily->SetLabel(_("Automatic Daily Tracks at"));
@@ -2178,15 +2204,35 @@ void options::CreatePanel_Ownship(size_t parent, int border_size,
 
   trackSizer->Add(trackSizer1, 1, wxEXPAND | wxALL, border_size);
 
+#ifdef __OCPN__IOS__
+  // iOS: the time zone radio buttons on a row of their own.
+  wxBoxSizer* trackRadioSizer = new wxBoxSizer(wxHORIZONTAL);
+  for (wxWindow* rb :
+       {pTrackRotateComputerTime, pTrackRotateUTC, pTrackRotateLMT}) {
+    trackSizer1->Detach(rb);
+    trackRadioSizer->Add(rb, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, border_size);
+  }
+  trackSizer->Add(trackRadioSizer, 0, wxALIGN_RIGHT | wxLEFT | wxRIGHT,
+                  border_size);
+  // Highlight check box as a row, the colour in two columns below it.
+  wxFlexGridSizer* hTrackGrid =
+      new wxFlexGridSizer(0, 2, group_item_spacing, group_item_spacing);
+#else
   wxFlexGridSizer* hTrackGrid =
       new wxFlexGridSizer(1, 3, group_item_spacing, group_item_spacing);
+#endif
   hTrackGrid->AddGrowableCol(1);
   trackSizer->Add(hTrackGrid, 0, wxALL | wxEXPAND, border_size);
 
   pTrackHighlite =
       new wxCheckBox(itemPanelShip, ID_TRACKHILITE, _("Highlight Tracks"));
+#ifdef __OCPN__IOS__
+  trackSizer->Insert(trackSizer->GetItemCount() - 1, pTrackHighlite, 0,
+                     wxALL | wxEXPAND, border_size);
+#else
   hTrackGrid->Add(pTrackHighlite, 1, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL,
                   border_size);
+#endif
   wxStaticText* trackColourText =
       new wxStaticText(itemPanelShip, wxID_STATIC, _("Highlight Color"));
   hTrackGrid->Add(trackColourText, 1, wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL,
@@ -2244,9 +2290,16 @@ void options::CreatePanel_Routes(size_t parent, int border_size,
   routeSizer->AddSpacer(5);
 
   // Default ICON
+#ifdef __OCPN__IOS__
+  // iOS: label above the input.
+  wxFlexGridSizer* routepointiconSelect =
+      new wxFlexGridSizer(0, 1, group_item_spacing, group_item_spacing);
+  routepointiconSelect->AddGrowableCol(0);
+#else
   wxFlexGridSizer* routepointiconSelect =
       new wxFlexGridSizer(1, 2, group_item_spacing, group_item_spacing);
   routepointiconSelect->AddGrowableCol(1);
+#endif
   routeSizer->Add(routepointiconSelect, 0, wxLEFT | wxRIGHT | wxEXPAND,
                   border_size);
 
@@ -2307,9 +2360,15 @@ void options::CreatePanel_Routes(size_t parent, int border_size,
   waypointSizer->AddSpacer(5);
 
   // Default ICON
+#ifdef __OCPN__IOS__
+  wxFlexGridSizer* waypointiconSelect =
+      new wxFlexGridSizer(0, 1, group_item_spacing, group_item_spacing);
+  waypointiconSelect->AddGrowableCol(0);
+#else
   wxFlexGridSizer* waypointiconSelect =
       new wxFlexGridSizer(1, 2, group_item_spacing, group_item_spacing);
   waypointiconSelect->AddGrowableCol(1);
+#endif
   waypointSizer->Add(waypointiconSelect, 0, wxLEFT | wxRIGHT | wxEXPAND,
                      border_size);
 
@@ -2334,9 +2393,15 @@ void options::CreatePanel_Routes(size_t parent, int border_size,
 
   waypointSizer->AddSpacer(5);
   // ScaMin
+#ifdef __OCPN__IOS__
+  wxFlexGridSizer* ScaMinSizer =
+      new wxFlexGridSizer(0, 1, group_item_spacing, group_item_spacing);
+  ScaMinSizer->AddGrowableCol(0);
+#else
   wxFlexGridSizer* ScaMinSizer =
       new wxFlexGridSizer(1, 2, group_item_spacing, group_item_spacing);
   ScaMinSizer->AddGrowableCol(1);
+#endif
   waypointSizer->Add(ScaMinSizer, 0, wxLEFT | wxRIGHT | wxEXPAND, border_size);
   pScaMinChckB =
       new wxCheckBox(itemPanelRoutes, wxID_ANY,
@@ -2580,6 +2645,10 @@ void options::CreatePanel_ChartsLoad(size_t parent, int border_size,
 
   wxFlexGridSizer* itemFlexGridSizerUpdate = new wxFlexGridSizer(1);
   itemFlexGridSizerUpdate->SetFlexibleDirection(wxHORIZONTAL);
+#ifdef __OCPN__IOS__
+  // iOS: a full-width column for the check boxes and buttons.
+  itemFlexGridSizerUpdate->AddGrowableCol(0);
+#endif
 
   pScanCheckBox = new wxCheckBox(chartPanelWin, ID_SCANCHECKBOX,
                                  _("Scan Charts and Update Database"));
@@ -3950,6 +4019,11 @@ void ChartGroupsUI::CompletePanel() {
   m_GroupNB = new wxNotebook(m_panel, ID_GROUPNOTEBOOK, wxDefaultPosition,
                              wxDefaultSize, wxNB_TOP);
   nbSizer->Add(m_GroupNB, 1, wxEXPAND);
+#ifdef __OCPN__IOS__
+  // iOS: a minimum height for the group notebook, which holds the
+  // directory tree of a group.
+  m_GroupNB->SetMinSize(wxSize(-1, 15 * m_panel->GetCharHeight()));
+#endif
 
   m_GroupNB->Connect(wxEVT_COMMAND_NOTEBOOK_PAGE_CHANGED,
                      wxNotebookEventHandler(ChartGroupsUI::OnGroupPageChange),
@@ -4374,7 +4448,12 @@ void options::CreatePanel_Units(size_t parent, int border_size,
     panelUnits->SetSizer(wrapperSizer);
 
     wrapperSizer->Add(1, border_size * 24);
+#ifdef __OCPN__IOS__
+    // iOS: at the top left, as tall as its content.
+    wrapperSizer->Add(unitsSizer, 0, wxALL | wxALIGN_LEFT, border_size);
+#else
     wrapperSizer->Add(unitsSizer, 1, wxALL | wxALIGN_CENTER, border_size);
+#endif
 
     // spacer
     unitsSizer->Add(0, border_size * 4);
@@ -4546,6 +4625,10 @@ void options::CreatePanel_Units(size_t parent, int border_size,
     unitsSizer->Add(new wxStaticText(panelUnits, wxID_ANY, ""));
 
     //  Mag Heading user variation
+#ifdef __OCPN__IOS__
+    // iOS: the variation as a row of the units form; iOS app layer.
+    IosAddMagVarRow(panelUnits, unitsSizer, group_item_spacing);
+#else
 
     wxStaticBox* itemStaticBoxVar = new wxStaticBox(panelUnits, wxID_ANY, "");
 
@@ -4577,6 +4660,7 @@ void options::CreatePanel_Units(size_t parent, int border_size,
                      group_item_spacing);
 
     itemStaticBoxSizerVar->Add(0, border_size * 40);
+#endif
 
   } else {
     wxFlexGridSizer* unitsSizer = new wxFlexGridSizer(2);
@@ -4591,7 +4675,12 @@ void options::CreatePanel_Units(size_t parent, int border_size,
     // another sizer instead of letting it grow.
     wxBoxSizer* wrapperSizer = new wxBoxSizer(wxVERTICAL);
     panelUnits->SetSizer(wrapperSizer);
+#ifdef __OCPN__IOS__
+    // iOS: at the top left, as tall as its content.
+    wrapperSizer->Add(unitsSizer, 0, wxALL | wxALIGN_LEFT, border_size);
+#else
     wrapperSizer->Add(unitsSizer, 1, wxALL | wxALIGN_CENTER, border_size);
+#endif
 
     // spacer
     unitsSizer->Add(0, border_size * 4);
@@ -4893,6 +4982,15 @@ OCPNSoundPanel::OCPNSoundPanel(wxWindow* parent, wxWindowID id,
   SetSoundFileLabel(m_sound_file);
 
   //  Select/Test sound
+#ifdef __OCPN__IOS__
+  // iOS: the Select and Test buttons stacked at full width.
+  wxBoxSizer* soundSizer1 = new wxBoxSizer(wxVERTICAL);
+  StaticBoxSizer1->Add(soundSizer1, 0, wxALL | wxEXPAND, border_size);
+  SelSound = new wxButton(this, ID_SELECTSOUND, selectLegend);
+  soundSizer1->Add(SelSound, 0, wxBOTTOM | wxEXPAND, group_item_spacing * 2);
+  TestSound = new wxButton(this, ID_TESTSOUND, _("Test"));
+  soundSizer1->Add(TestSound, 0, wxEXPAND);
+#else
   wxFlexGridSizer* soundSizer1 = new wxFlexGridSizer(3);
   soundSizer1->SetHGap(border_size * 2);
   StaticBoxSizer1->Add(soundSizer1, 1, wxALL | wxLEFT, border_size);
@@ -4904,6 +5002,7 @@ OCPNSoundPanel::OCPNSoundPanel(wxWindow* parent, wxWindowID id,
   TestSound = new wxButton(this, ID_TESTSOUND, _("Test"), wxDefaultPosition,
                            m_small_button_size, 0);
   soundSizer1->Add(TestSound, 0, wxALL | wxALIGN_RIGHT, group_item_spacing);
+#endif
   auto sound_action = [this](ObservedEvt ev) { m_soundPlaying = false; };
   m_sound_sp_done_listener.Init(m_on_sp_sound_done, sound_action);
 }
@@ -5972,6 +6071,10 @@ void options::CreateControls() {
 
   m_small_button_size =
       wxSize(-1, (int)(1.2 * (font_size_y + font_descent /*+ font_lead*/)));
+#ifdef __OCPN__IOS__
+  // iOS: the default button height; 1.2 times the font height is too low.
+  m_small_button_size = wxDefaultSize;
+#endif
 
   m_nCharWidthMax = GetSize().x / GetCharWidth();
 
