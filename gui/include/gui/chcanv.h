@@ -480,6 +480,13 @@ public:
    */
   void DoMovement(long dt);
   void StopMovement();
+#ifdef __OCPN__IOS__
+  /** Stops drag inertia at once. */
+  void StopDragInertia() {
+    m_chart_drag_inertia_timer.Stop();
+    m_chart_drag_inertia_active = false;
+  }
+#endif
 
   void StartTimedMovementVP(double target_lat, double target_lon, int nstep);
   void DoTimedMovementVP();

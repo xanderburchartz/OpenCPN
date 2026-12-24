@@ -845,6 +845,16 @@ bool MyFrame::StartRebuildChartDatabase() {
   if (ChartDirArray.GetCount()) {
     //              Create and Save a new Chart Database based on the hints
     //              given in the config file
+#ifdef __OCPN__IOS__
+    // iOS: no OK-only message, the progress dialog is enough. Stop the chart
+    // motion and drag inertia before the old database is deleted; their
+    // timers redraw the chart while the progress dialog runs.
+    for (unsigned int i = 0; i < g_canvasArray.GetCount(); i++)
+      if (g_canvasArray.Item(i)) {
+        g_canvasArray.Item(i)->StopMovement();
+        g_canvasArray.Item(i)->StopDragInertia();
+      }
+#else
     if (g_NeedDBUpdate == 1) {
       wxString msg1(
           _("OpenCPN needs to update the chart database from config file "
@@ -854,6 +864,7 @@ bool MyFrame::StartRebuildChartDatabase() {
                              wxICON_INFORMATION | wxOK);
       mdlg.ShowModal();
     }
+#endif
 
     delete ChartData;
     ChartData = new ChartDB();
