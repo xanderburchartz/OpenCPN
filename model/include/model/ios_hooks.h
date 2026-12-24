@@ -32,6 +32,13 @@ void ocpnios_ShowBusyHud();
 void ocpnios_ShowStartupBusy();
 void ocpnios_WaitUntilActive();
 
+class MyConfig;
+/**
+ * Sets the chart text and sounding size factors to 5 once, and records in the
+ * config that it did.
+ */
+void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
+
 #endif  // __OCPN__IOS__
 
 #endif  // IOS_HOOKS_H_
