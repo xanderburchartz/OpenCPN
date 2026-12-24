@@ -6059,7 +6059,13 @@ void options::CreateControls() {
   CreateListbookIcons();
 
   m_pListbook->SetImageList(m_topImgList);
+#ifdef __OCPN__IOS__
+  IosCreateHeader(itemDialog1, itemBoxSizer2, border_size);
+#endif
   itemBoxSizer2->Add(m_pListbook, 1, wxALL | wxEXPAND, border_size);
+#ifdef __OCPN__IOS__
+  IosSetupNavLists();
+#endif
 
   m_OK_Cancel_Apply_buttons = new wxBoxSizer(wxHORIZONTAL);
   itemBoxSizer2->Add(m_OK_Cancel_Apply_buttons, 0, wxALIGN_RIGHT | wxALL,
@@ -6077,6 +6083,9 @@ void options::CreateControls() {
   m_ApplyButton = new wxButton(itemDialog1, ID_APPLY, _("Apply"));
   m_OK_Cancel_Apply_buttons->Add(m_ApplyButton, 0,
                                  wxALIGN_CENTER_VERTICAL | wxALL, border_size);
+#ifdef __OCPN__IOS__
+  IosMoveButtonsToHeader(border_size);
+#endif
 
   m_pageDisplay = CreatePanel(_("Display"));
   CreatePanel_Display(m_pageDisplay, border_size, group_item_spacing);
@@ -6141,6 +6150,10 @@ void options::CreateControls() {
   if (g_pi_manager) g_pi_manager->NotifySetupOptions();
 
   OnColorChange();
+#ifdef __OCPN__IOS__
+  IosApplyLook();
+#endif
+
   SetColorScheme(static_cast<ColorScheme>(0));
 
   // Set the maximum size of the entire settings dialog
@@ -6182,10 +6195,19 @@ void options::SetInitialPage(int page_sel, int sub_page) {
       }
     }
   }
+#ifdef __OCPN__IOS__
+  // iOS: start with the category list, once the dialog has its size.
+  m_iosListMode = true;
+  CallAfter(&options::IosGoLevel, 0);
+#endif
 }
 
 void options::SetColorScheme(ColorScheme cs) {
   DimeControl(this);
+#ifdef __OCPN__IOS__
+  // iOS: apply the iOS look for the new colour scheme.
+  if (m_pListbook) CallAfter(&options::IosApplyLook);
+#endif
 
 #ifdef OCPN_OPTIONS_USE_LISTBOOK
   wxListView* lv = m_pListbook->GetListView();

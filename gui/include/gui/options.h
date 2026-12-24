@@ -294,7 +294,12 @@ public:
 
   void OnClose(wxCloseEvent &event);
 
+#ifdef __OCPN__IOS__
+  /** Shows or hides the header row with the buttons; iOS app layer. */
+  void ShowOKButtons(bool _show);
+#else
   void ShowOKButtons(bool _show) { m_OK_Cancel_Apply_buttons->Show(_show); }
+#endif
 
   void CreateListbookIcons();
   void CreateControls(void);
@@ -402,6 +407,38 @@ public:
   wxListbook *m_pListbook;
 #else
   wxNotebook *m_pListbook;
+#endif
+#ifdef __OCPN__IOS__
+  // iOS: the dialog works as a list of categories, then the page of a
+  // category with a back button. Level 0 is the category list, 1 the
+  // sections of a category (the tabs of its wxNotebook), 2 a page. The
+  // functions and their state below are implemented in the iOS app layer.
+  /** Creates the header row (back button, title) above the listbook. */
+  void IosCreateHeader(options *itemDialog1, wxBoxSizer *itemBoxSizer2,
+                       int border_size);
+  /** Sets up the category and section lists after the listbook is added. */
+  void IosSetupNavLists();
+  /** Moves OK, Cancel and Apply into the header row. */
+  void IosMoveButtonsToHeader(int border_size);
+  /** Shows the list of the given level. */
+  void IosGoLevel(int level);
+  /** Applies the iOS look for the current colour scheme. */
+  void IosApplyLook();
+  // Navigation steps, defined and called in the iOS app layer only.
+  void IosShowList(bool list);
+  void IosOpenCategory();
+  void IosOpenSubPage(int idx);
+  void IosBack();
+  void IosApplyLayout();
+  wxNotebook *IosCurrentNotebook();
+  void IosFitPage(wxWindow *page);
+  bool m_iosListMode = true;
+  int m_iosLevel = 0;
+  int m_iosLookDark = -1;
+  wxButton *m_iosBackButton = nullptr;
+  wxStaticText *m_iosTitle = nullptr;
+  wxBoxSizer *m_iosHead = nullptr;
+  wxListBox *m_iosSubList = nullptr;
 #endif
 
   wxBoxSizer *m_OK_Cancel_Apply_buttons;
