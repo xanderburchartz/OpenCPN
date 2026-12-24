@@ -174,7 +174,11 @@ public:
 #endif
     auto on_clicked = [&](wxCommandEvent& e) { OnClick(e); };
     m_serial_btn->Bind(wxEVT_RADIOBUTTON, on_clicked);
+#ifdef __OCPN__IOS__
+    m_serial_btn->Hide();  // iOS: no serial ports
+#else
     wbox->Add(m_serial_btn, wxSizerFlags().Border());
+#endif
 
     m_net_btn->Bind(wxEVT_RADIOBUTTON, on_clicked);
     wbox->Add(m_net_btn, wxSizerFlags().Border());
@@ -200,7 +204,11 @@ public:
       m_internal_bt_btn->Bind(wxEVT_RADIOBUTTON, on_clicked);
       wbox->Add(m_internal_bt_btn, wxSizerFlags().Border());
     }
+#ifdef __OCPN__IOS__
+    SetSelectedType(ConnectionType::NETWORK);  // iOS: no serial ports
+#else
     SetSelectedType(ConnectionType::SERIAL);
+#endif
 
     SetSizer(wbox);
     wbox->Layout();
@@ -835,7 +843,11 @@ public:
 
     SetSizer(vbox);
     SetScrollRate(10, 10);
+#ifdef __OCPN__IOS__
+    SetActivePanel(ConnectionType::NETWORK);  // iOS: no serial ports
+#else
     SetActivePanel(ConnectionType::SERIAL);
+#endif
     wxScrolled<wxPanel>::Layout();
     wxWindowBase::FitInside();
   }
