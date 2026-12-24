@@ -128,6 +128,10 @@
 #include "androidUTIL.h"
 #endif
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 #ifdef ocpnUSE_GL
 #include "gl_chart_canvas.h"
 #include "notification_manager_gui.h"
@@ -6795,6 +6799,13 @@ void ChartCanvas::ScaleBarDraw(ocpnDC &dc) {
     if (!g_bopengl)
       y_origin =
           m_canvas_height / GetContentScaleFactor() - chartbar_height - 5;
+#endif
+#ifdef __OCPN__IOS__
+    // iOS: keep the scale bar clear of the rounded bottom-left corner.
+    const int y_logical = wxRound(y_origin / m_displayScale);
+    x_origin +=
+        wxRound(ocpnios_OverlayInsetLeft(this, y_logical - 10, y_logical) *
+                m_displayScale);
 #endif
 
     GetCanvasPixPoint(x_origin, y_origin, blat, blon);

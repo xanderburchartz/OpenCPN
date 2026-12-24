@@ -48,6 +48,10 @@
 #include "androidUTIL.h"
 #endif
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 #ifdef ocpnUSE_GL
 #include "gl_chart_canvas.h"
 #endif
@@ -820,6 +824,16 @@ void Piano::FormatKeys() {
       KeyRect.push_back(r);
       m_width = r.x + r.width;
     }
+#ifdef __OCPN__IOS__
+    // iOS: keep the chart bar clear of the rounded bottom-left corner.
+    const double sf = g_bopengl ? m_parentCanvas->GetContentScaleFactor() : 1;
+    const int ch = m_parentCanvas->GetClientSize().y;
+    const int x0 = wxRound(ocpnios_OverlayInsetLeft(
+                               m_parentCanvas, ch - wxRound(height / sf), ch) *
+                           sf);
+    for (auto &r : KeyRect) r.x += x0;
+    m_width += x0;
+#endif
   }
   m_nRegions = nKeys;
 }

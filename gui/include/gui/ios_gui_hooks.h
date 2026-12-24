@@ -28,8 +28,16 @@
 #ifdef __OCPN__IOS__
 
 class wxAuiManager;
+class wxWindow;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
+
+/**
+ * Space to keep free at the left edge of canvas for the rounded screen
+ * corners, for an overlay between top and bottom (canvas client
+ * coordinates, logical pixels). Returns logical pixels.
+ */
+int ocpnios_OverlayInsetLeft(wxWindow* canvas, int top, int bottom);
 
 #endif  // __OCPN__IOS__
 
