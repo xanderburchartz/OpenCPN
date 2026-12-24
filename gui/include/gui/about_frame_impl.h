@@ -67,6 +67,12 @@ protected:
   }
 
   void RecalculateSize(void);
+#ifdef __OCPN__IOS__
+  /** iOS: lays the dialog out for a phone; iOS app layer. */
+  void IosPhoneLayout();
+  /** iOS: opens the online manual; iOS app layer. */
+  void IosLaunchManual();
+#endif
 
 public:
   ~AboutFrameImpl() {};

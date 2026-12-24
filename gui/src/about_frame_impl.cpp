@@ -98,10 +98,17 @@ AboutFrameImpl::AboutFrameImpl(wxWindow* parent, wxWindowID id,
                EXTEND_HEIGHT;
 
   SetMinSize(wxSize(width, height));
+#ifdef __OCPN__IOS__
+  IosPhoneLayout();
+#endif
   RecalculateSize();
 }
 
 void AboutFrameImpl::OnLinkHelp(wxHyperlinkEvent& event) {
+#ifdef __OCPN__IOS__
+  // iOS: open the online manual instead of the local help page.
+  IosLaunchManual();
+#else
 #ifdef __WXGTK__
   wxString testFile = wxString::Format(
       "/%s/doc/help_web.html", g_BasePlatform->GetSharedDataDir().c_str());
@@ -133,6 +140,7 @@ void AboutFrameImpl::OnLinkHelp(wxHyperlinkEvent& event) {
     SetSize(wxSize(parentSize.x * 9 / 10, parentSize.y * 9 / 10));
     Centre();
   }
+#endif  // __OCPN__IOS__
 }
 
 void AboutFrameImpl::OnLinkLicense(wxHyperlinkEvent& event) {
