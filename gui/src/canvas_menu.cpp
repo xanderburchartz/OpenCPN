@@ -170,6 +170,10 @@ enum {
   ID_DEF_MENU_DEBUG,
   ID_DGB_MENU_NMEA_WINDOW,
 
+#ifdef __OCPN__IOS__
+  ID_IOS_MENU_DROP_WP_BOAT,  // iOS: "Drop Mark at Boat"
+#endif
+
   ID_DEF_MENU_GROUPBASE,  // Must be last entry, as chart group identifiers are
                           // created dynamically
 
@@ -488,6 +492,11 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
     if (b_dm_add) {
       MenuAppend1(contextMenu, ID_DEF_MENU_DROP_WP,
                   _menuText(_("Drop Mark"), "Ctrl-M"));
+#ifdef __OCPN__IOS__
+      if (bGPSValid)
+        MenuAppend1(contextMenu, ID_IOS_MENU_DROP_WP_BOAT,
+                    _("Drop Mark at Boat"));
+#endif
       MenuAppend1(contextMenu, ID_DEF_MENU_NEW_RT,
                   _menuText(_("New Route..."), "Ctrl-R"));
     }
@@ -524,8 +533,9 @@ void CanvasMenuHandler::CanvasPopupMenu(int x, int y, int seltype) {
   }
 
   if (!g_bBasicMenus) {
+    // iOS apps always run full screen.
+#if !defined(__ANDROID__) && !defined(__OCPN__IOS__)
     bool full_toggle_added = false;
-#ifndef __ANDROID__
     if (g_btouch) {
       MenuAppend1(contextMenu, ID_DEF_MENU_TOGGLE_FULL,
                   _("Toggle Full Screen"));
@@ -1224,6 +1234,12 @@ void CanvasMenuHandler::PopupMenuHandler(wxCommandEvent &event) {
 
       break;
     }
+
+#ifdef __OCPN__IOS__
+    case ID_IOS_MENU_DROP_WP_BOAT:
+      top_frame::Get()->DropMarker(true);
+      break;
+#endif
 
     case ID_DEF_MENU_DROP_WP: {
       RoutePoint *pWP = new RoutePoint(zlat, zlon, g_default_wp_icon,

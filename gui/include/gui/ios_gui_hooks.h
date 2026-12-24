@@ -27,9 +27,34 @@
 
 #ifdef __OCPN__IOS__
 
+#include <vector>
+
+class ChartCanvas;
 class wxAuiManager;
+class wxCheckBox;
+class wxSizer;
+class wxSizerFlags;
+class wxWindow;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
+
+/**
+ * Add to the chart Display Options (CanvasOptions) the toggles that other
+ * platforms have in the menu bar: to display_box for the chart display and
+ * to ais_box for AIS, with parent panel. Returns the new check boxes, for
+ * the dialog to connect.
+ */
+std::vector<wxCheckBox*> ocpnios_CanvasOptionsCreate(wxWindow* panel,
+                                                     wxSizer* display_box,
+                                                     wxSizer* ais_box,
+                                                     const wxSizerFlags& flags);
+/** Set the toggles of ocpnios_CanvasOptionsCreate() in dialog. */
+void ocpnios_CanvasOptionsRefresh(wxWindow* dialog, ChartCanvas* canvas);
+/**
+ * Apply the toggles of ocpnios_CanvasOptionsCreate() in dialog. Returns
+ * true if the chart must be redrawn.
+ */
+bool ocpnios_CanvasOptionsApply(wxWindow* dialog, ChartCanvas* canvas);
 
 #endif  // __OCPN__IOS__
 

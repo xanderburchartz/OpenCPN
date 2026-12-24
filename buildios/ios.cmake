@@ -219,6 +219,7 @@ list(FILTER GUI_SRC EXCLUDE REGEX
 set(IOS_SRC
     ${CMAKE_SOURCE_DIR}/ios/app_active.cpp
     ${CMAKE_SOURCE_DIR}/ios/aui_panes.cpp
+    ${CMAKE_SOURCE_DIR}/ios/canvas_options_ios.cpp
     ${CMAKE_SOURCE_DIR}/ios/icon_combo.cpp
     ${CMAKE_SOURCE_DIR}/ios/internal_gps.mm
     ${CMAKE_SOURCE_DIR}/ios/ios_sound.mm

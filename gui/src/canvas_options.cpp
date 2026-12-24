@@ -42,6 +42,10 @@
 #include "androidUTIL.h"
 #endif
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 //------------------------------------------------------------------------------
 //    External Static Storage
 //------------------------------------------------------------------------------
@@ -223,6 +227,14 @@ CanvasOptions::CanvasOptions(wxWindow* parent)
   pCBAttenAIS->Connect(wxEVT_COMMAND_CHECKBOX_CLICKED,
                        wxCommandEventHandler(CanvasOptions::OnOptionChange),
                        NULL, this);
+#ifdef __OCPN__IOS__
+  // iOS has no menu bar: its toggles for the chart display and AIS.
+  for (wxCheckBox* cb : ocpnios_CanvasOptionsCreate(pDisplayPanel, boxDisp,
+                                                    boxAIS, verticalInputFlags))
+    cb->Connect(wxEVT_COMMAND_CHECKBOX_CLICKED,
+                wxCommandEventHandler(CanvasOptions::OnOptionChange), NULL,
+                this);
+#endif
 
   // spacer
   generalSizer->Add(0, interGroupSpace);
@@ -380,6 +392,9 @@ void CanvasOptions::RefreshControlValues() {
   // AIS Options
   pCBShowAIS->SetValue(parentCanvas->GetShowAIS());
   pCBAttenAIS->SetValue(parentCanvas->GetAttenAIS());
+#ifdef __OCPN__IOS__
+  ocpnios_CanvasOptionsRefresh(this, parentCanvas);
+#endif
 
   // Tide/Current
   pCDOTides->SetValue(parentCanvas->GetbShowTide());
@@ -495,6 +510,9 @@ void CanvasOptions::UpdateCanvasOptions() {
     parentCanvas->SetAttenAIS(pCBAttenAIS->GetValue());
     b_needRefresh = true;
   }
+#ifdef __OCPN__IOS__
+  if (ocpnios_CanvasOptionsApply(this, parentCanvas)) b_needRefresh = true;
+#endif
 
   if (pCDOTides->GetValue() != parentCanvas->GetbShowTide()) {
     parentCanvas->ShowTides(pCDOTides->GetValue());
