@@ -12,7 +12,7 @@ name: iOS
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     name: iOS simulator arm64
     timeout-minutes: 90
 
