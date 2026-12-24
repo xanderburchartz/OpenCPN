@@ -831,11 +831,32 @@ public:
         m_filter_choice(new FilterChoice(this, tty_panel)),
         m_menu(this, logger),
         m_log_button(new LogButton(this, logger, m_menu)) {
+    auto flags = wxSizerFlags(0).Border();
+#ifdef __OCPN__IOS__
+    // iOS: two rows with smaller margins instead of a wrap sizer: the buttons,
+    // then the filter choice without its label.
+    flags = wxSizerFlags(0).Border(wxALL, 4);
+    auto get_current_filter = [&] {
+      return m_filter_choice->GetStringSelection().ToStdString();
+    };
+    auto row1 = new wxBoxSizer(wxHORIZONTAL);
+    row1->Add(m_log_button, flags);
+    row1->AddStretchSpacer(1);
+    row1->Add(new PauseResumeButton(this, std::move(on_stop)), flags);
+    row1->Add(new CopyClipboardButton(this), flags);
+    row1->Add(new FilterButton(this, quick_filter), flags);
+    row1->Add(new MenuButton(this, m_menu, get_current_filter), flags);
+    auto row2 = new wxBoxSizer(wxHORIZONTAL);
+    row2->Add(m_filter_choice, wxSizerFlags(1).Border());
+    auto vbox = new wxBoxSizer(wxVERTICAL);
+    vbox->Add(row1, wxSizerFlags().Expand());
+    vbox->Add(row2, wxSizerFlags().Expand());
+    SetSizer(vbox);
+#else
     // Add a containing sizer for labels, so they can be aligned vertically
     auto filter_label_box = new wxBoxSizer(wxVERTICAL);
     filter_label_box->Add(new wxStaticText(this, wxID_ANY, _("Filter")));
 
-    auto flags = wxSizerFlags(0).Border();
     auto wbox = new wxWrapSizer(wxHORIZONTAL);
     wbox->Add(m_log_button, flags);
     // Stretching horizontal space. Does not work with a WrapSizer, known
@@ -854,6 +875,7 @@ public:
     wbox->Add(new CloseButton(this, std::move(on_hide)), flags);
 #endif
     SetSizer(wbox);
+#endif
     wxWindow::Layout();
     wxWindow::Show();
 

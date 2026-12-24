@@ -32,6 +32,9 @@
 
 #include "tty_scroll.h"
 #include "model/config_vars.h"
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
 
 // Recursive include of winsock2.h -> redefined DrawText.
 // See: https://forums.wxwidgets.org/viewtopic.php?f=19&t=51849
@@ -122,6 +125,10 @@ wxColor UserColorsByState::operator()(NavmsgStatus ns) {
 
 /** Draw a single line in the log window. */
 void TtyScroll::DrawLine(wxDC& dc, const Logline& ll, int data_pos, int y) {
+#ifdef __OCPN__IOS__
+  // iOS: do not draw the empty placeholder lines.
+  if (!ll.navmsg && ll.message.empty()) return;
+#endif
   wxString ws;
   if (!ll.message.empty()) ws << Timestamp(ll.navmsg->created_at) << " ";
   if (ll.message.empty())
@@ -159,7 +166,12 @@ void TtyScroll::DrawLine(wxDC& dc, const Logline& ll, int data_pos, int y) {
   dc.DrawText(ws, 0, y);
   ws = "";
   ws << ll.message << error_msg.str();
+#ifdef __OCPN__IOS__
+  // iOS: the message on its own lines below the source; iOS app layer.
+  ocpnios_DrawTtyMessage(this, dc, ws, data_pos, y, m_line_height);
+#else
   dc.DrawText(ws, data_pos, y);
+#endif
   m_text_width =
       std::max(m_text_width, GetTextExtent(ws).GetWidth() + data_pos);
 }
@@ -169,6 +181,10 @@ TtyScroll::TtyScroll(wxWindow* parent, int n_lines)
   SetName("TtyScroll");
   wxClientDC dc(this);
   dc.GetTextExtent("Line Height", NULL, &m_line_height);
+#ifdef __OCPN__IOS__
+  // iOS: the source, and the message over two lines below it (DrawLine).
+  m_line_height *= 3;
+#endif
   SetScrollRate(m_line_height, m_line_height);
   for (unsigned i = 0; i < m_n_lines; i++) m_lines.push_back(Logline());
   SetColors(std::make_unique<UserColorsByState>());
@@ -176,7 +192,25 @@ TtyScroll::TtyScroll(wxWindow* parent, int n_lines)
 }
 
 void TtyScroll::OnSize(wxSizeEvent& ev) {
+#ifdef __OCPN__IOS__
+  // iOS: the number of entries that fit, three text lines each.
+  m_n_lines = std::max(1, ev.GetSize().y / std::max(1, m_line_height));
+  // Drop empty placeholder lines only; Add() trims the log as usual.
+  if (m_lines.size() > m_n_lines) {
+    size_t n_drop = m_lines.size() - m_n_lines;
+    std::deque<Logline> kept;
+    for (const auto& ll : m_lines) {
+      if (n_drop > 0 && !ll.navmsg && ll.message.empty()) {
+        n_drop--;
+        continue;
+      }
+      kept.push_back(ll);
+    }
+    m_lines.swap(kept);
+  }
+#else
   m_n_lines = ev.GetSize().y / GetCharHeight();
+#endif
   while (m_lines.size() < m_n_lines) m_lines.push_back(Logline());
   ev.Skip();
 }

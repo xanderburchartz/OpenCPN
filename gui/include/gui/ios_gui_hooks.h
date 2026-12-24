@@ -28,8 +28,19 @@
 #ifdef __OCPN__IOS__
 
 class wxAuiManager;
+class wxDC;
+class wxString;
+class wxWindow;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
+
+/**
+ * Draws the message ws of a data monitor entry on its own lines below the
+ * source, from data_pos at y. line_height is the height of one entry: three
+ * text lines.
+ */
+void ocpnios_DrawTtyMessage(wxWindow* win, wxDC& dc, const wxString& ws,
+                            int& data_pos, int y, int line_height);
 
 #endif  // __OCPN__IOS__
 
