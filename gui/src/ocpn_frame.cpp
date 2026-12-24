@@ -261,6 +261,11 @@ static bool LoadAllPlugIns(bool load_enabled) {
 static void LaunchLocalHelp() {
 #ifdef __ANDROID__
   androidLaunchHelpView();
+#elif defined(__OCPN__IOS__)
+  // iOS: the browser cannot open files inside the app bundle. The local help
+  // that is installed, doc/help_web.html, only links to the website; open the
+  // website directly.
+  wxLaunchDefaultBrowser("https://opencpn.org/");
 #else
   wxString def_lang_canonical = "en_US";
 
