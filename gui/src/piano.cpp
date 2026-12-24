@@ -54,6 +54,14 @@
 
 WX_DEFINE_OBJARRAY(RectArray);
 
+// On macOS and iOS the chart bar is in physical pixels in the OpenGL path
+// only.
+#if defined(__WXOSX__) || defined(__OCPN__IOS__)
+static constexpr bool kPhysicalPixelsWithGlOnly = true;
+#else
+static constexpr bool kPhysicalPixelsWithGlOnly = false;
+#endif
+
 #define PIANO_EVENT_TIMER 73566
 #define DEFERRED_KEY_CLICK_DOWN 1
 #define DEFERRED_KEY_CLICK_UP 2
@@ -770,11 +778,8 @@ wxString &Piano::GetStoredHash() { return m_hash; }
 void Piano::FormatKeys() {
   ocpnStyle::Style *style = g_StyleManager->GetCurrentStyle();
   int width = m_parentCanvas->GetClientSize().x;
-#ifdef __WXOSX__
-  if (g_bopengl) width *= m_parentCanvas->GetContentScaleFactor();
-#else
-  width *= m_parentCanvas->GetContentScaleFactor();
-#endif
+  if (!kPhysicalPixelsWithGlOnly || g_bopengl)
+    width *= m_parentCanvas->GetContentScaleFactor();
 
   // Estimate size of horizontal MUIBar
   wxSize mui_tool_size = g_StyleManager->GetCurrentStyle()->GetToolSize();
@@ -830,18 +835,15 @@ wxPoint Piano::GetKeyOrigin(int key_index) {
 bool Piano::MouseEvent(wxMouseEvent &event) {
   int x, y;
   event.GetPosition(&x, &y);
-#ifdef __WXOSX__
-  if (g_bopengl) {
+  if (!kPhysicalPixelsWithGlOnly) {
+    y *= OCPN_GetDisplayContentScaleFactor();
+  } else if (g_bopengl) {
     x *= OCPN_GetDisplayContentScaleFactor();
     y *= OCPN_GetDisplayContentScaleFactor();
   }
-#else
-  y *= OCPN_GetDisplayContentScaleFactor();
-#endif
   int ytop = m_parentCanvas->GetCanvasHeight() - GetHeight();
-#ifdef __WXOSX__
-  if (!g_bopengl) ytop = m_parentCanvas->GetClientSize().y - GetHeight();
-#endif
+  if (kPhysicalPixelsWithGlOnly && !g_bopengl)
+    ytop = m_parentCanvas->GetClientSize().y - GetHeight();
 
   if (event.Leaving() || (y < ytop) || (x > GetWidth())) {
     if (m_bleaving) return false;
@@ -949,9 +951,8 @@ void Piano::ResetRollover() {
 
 int Piano::GetHeight() {
   int height = 22;
-#ifdef __WXOSX__
-  if (g_bopengl) height *= m_parentCanvas->GetContentScaleFactor();
-#endif
+  if (kPhysicalPixelsWithGlOnly && g_bopengl)
+    height *= m_parentCanvas->GetContentScaleFactor();
   if (g_btouch) {
     double size_mult = exp(g_GUIScaleFactor * 0.0953101798043);  // ln(1.1)
     height *= size_mult;
