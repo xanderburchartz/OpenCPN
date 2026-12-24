@@ -32,6 +32,14 @@ void ocpnios_ShowBusyHud();
 void ocpnios_ShowStartupBusy();
 void ocpnios_WaitUntilActive();
 
+class wxString;
+class wxWindow;
+/**
+ * Shows the navigation warning as an iOS sheet. Returns true when the user
+ * accepts it.
+ */
+bool ocpnios_ShowNavWarning(wxWindow* parent, const wxString& message);
+
 #endif  // __OCPN__IOS__
 
 #endif  // IOS_HOOKS_H_
