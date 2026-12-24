@@ -7144,6 +7144,11 @@ void ChartCanvas::OnSize(wxSizeEvent &event) {
 #ifdef __WXOSX__
   // Support scaled HDPI displays.
   m_displayScale = GetContentScaleFactor();
+#elif defined(__OCPN__IOS__)
+  // As in the constructor: physical pixels in the GL path only. OpenGL can be
+  // switched off at run time. The AIS symbols scale with this ratio.
+  m_displayScale = g_bopengl ? GetContentScaleFactor() : 1.0;
+  g_current_monitor_dip_px_ratio = m_displayScale;
 #endif
 
   // Convert to physical pixels.
