@@ -1329,6 +1329,8 @@ private:
   bool m_bShowVisibleSectors;
   /** Physical to logical pixel ratio for the display. */
   double m_displayScale;
+  /** Canvas width (logical pixels) the embossed texts were made for. */
+  int m_embossCanvasWidth = 0;
   bool m_show_focus_bar;
 
   double m_panx_target_final;

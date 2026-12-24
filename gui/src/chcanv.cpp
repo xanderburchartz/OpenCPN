@@ -173,6 +173,14 @@ int __cdecl printf2(const char *format, ...) {
 arrayofCanvasPtr g_canvasArray; /**< Global instance */
 
 static bool g_bSmoothRecenter = true;
+
+// On iOS the embossed texts (depth unit, "OverZoom") scale with the canvas
+// width: see IosScaleEmbossFont().
+#ifdef __OCPN__IOS__
+static constexpr bool kEmbossScalesWithWidth = true;
+#else
+static constexpr bool kEmbossScalesWithWidth = false;
+#endif
 static bool bDrawCurrentValues;
 /**
  * The current mouse X position in physical pixels relative to the active
@@ -7151,6 +7159,13 @@ void ChartCanvas::OnSize(wxSizeEvent &event) {
   g_current_monitor_dip_px_ratio = m_displayScale;
 #endif
 
+  if (kEmbossScalesWithWidth && m_canvas_width != m_embossCanvasWidth) {
+    m_embossCanvasWidth = m_canvas_width;
+    CreateDepthUnitEmbossMaps(m_cs);
+    SetOverzoomFont();
+    CreateOZEmbossMapData(m_cs);
+  }
+
   // Convert to physical pixels.
   m_canvas_width *= m_displayScale;
   m_canvas_height *= m_displayScale;
@@ -13130,6 +13145,17 @@ emboss_data *ChartCanvas::EmbossDepthScale() {
   return ped;
 }
 
+// Scale an embossed text font with the canvas width in logical pixels
+// (GetClientSize()), with 1200 as reference: not below 10 pt, and never above
+// the style size. On a phone the style size covers too much of the chart.
+static void IosScaleEmbossFont(wxFont &font, int canvasWidth) {
+  if (canvasWidth <= 0) return;
+  const int style_size = font.GetPointSize();
+  const double f = wxMin(1.0, canvasWidth / 1200.0);
+  const int size = wxMax(10, (int)(style_size * f + 0.5));
+  font.SetPointSize(wxMin(style_size, size));
+}
+
 void ChartCanvas::CreateDepthUnitEmbossMaps(ColorScheme cs) {
   ocpnStyle::Style *style = g_StyleManager->GetCurrentStyle();
   wxFont font;
@@ -13142,6 +13168,7 @@ void ChartCanvas::CreateDepthUnitEmbossMaps(ColorScheme cs) {
     font = wxFont(style->embossHeight, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL,
                   wxFONTWEIGHT_BOLD, false, style->embossFont);
 
+  if (kEmbossScalesWithWidth) IosScaleEmbossFont(font, GetClientSize().x);
   int emboss_width = 500;
   int emboss_height = 200;
 
@@ -13175,6 +13202,7 @@ void ChartCanvas::SetOverzoomFont() {
     font = wxFont(style->embossHeight, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL,
                   wxFONTWEIGHT_BOLD, false, style->embossFont);
 
+  if (kEmbossScalesWithWidth) IosScaleEmbossFont(font, GetClientSize().x);
   wxClientDC dc(this);
   dc.SetFont(font);
   dc.GetTextExtent(OVERZOOM_TEXT, &w, &h);
