@@ -652,6 +652,15 @@ ChartCanvas::ChartCanvas(wxFrame *frame, int canvasIndex, wxWindow *nmea_log)
 #ifdef HAVE_WX_GESTURE_EVENTS
   // if (!m_glcc)
   {
+#ifdef __OCPN__IOS__
+    // iOS: pinch zoom only. The iOS app layer sends a long press as
+    // wxEVT_RIGHT_DOWN and a double tap as wxEVT_LEFT_DCLICK.
+    if (!EnableTouchEvents(wxTOUCH_ZOOM_GESTURE)) {
+      wxLogError("Failed to enable touch events");
+    }
+    Bind(wxEVT_GESTURE_ZOOM, &ChartCanvas::OnZoom, this);
+    Bind(wxEVT_LEFT_DCLICK, &ChartCanvas::MouseEvent, this);
+#else
     if (!EnableTouchEvents(wxTOUCH_ZOOM_GESTURE | wxTOUCH_PRESS_GESTURES)) {
       wxLogError("Failed to enable touch events");
     }
@@ -660,6 +669,7 @@ ChartCanvas::ChartCanvas(wxFrame *frame, int canvasIndex, wxWindow *nmea_log)
 
     Bind(wxEVT_LONG_PRESS, &ChartCanvas::OnLongPress, this);
     Bind(wxEVT_PRESS_AND_TAP, &ChartCanvas::OnPressAndTap, this);
+#endif
 
     Bind(wxEVT_RIGHT_UP, &ChartCanvas::OnRightUp, this);
     Bind(wxEVT_RIGHT_DOWN, &ChartCanvas::OnRightDown, this);
@@ -1114,6 +1124,9 @@ void ChartCanvas::OnMotion(wxMouseEvent &event) {
 }
 
 void ChartCanvas::OnZoom(wxZoomGestureEvent &event) {
+#ifdef __OCPN__IOS__
+  IosOnZoom(event);
+#else
   /* there are spurious end zoom events upon right-click */
   if (event.IsGestureEnd()) return;
 
@@ -1136,6 +1149,7 @@ void ChartCanvas::OnZoom(wxZoomGestureEvent &event) {
     PanCanvas(-delta.x, -delta.y);
     m_zoomStartPoint = event.GetPosition();
   }
+#endif
 }
 
 void ChartCanvas::OnWheel(wxMouseEvent &event) { MouseEvent(event); }
@@ -3493,6 +3507,9 @@ void ChartCanvas::StartChartDragInertia() {
     yacc += m_drag_vec_y.at(length - 1 - i);
     tacc += m_drag_vec_t.at(length - 1 - i);
   }
+#ifdef __OCPN__IOS__
+  if (IosClampDragTime(n_vel, tacc)) return;
+#endif
 
   if (tacc == 0) return;
 
@@ -3507,6 +3524,9 @@ void ChartCanvas::StartChartDragInertia() {
 
   m_chart_drag_velocity_x = drag_velocity_x;
   m_chart_drag_velocity_y = drag_velocity_y;
+#ifdef __OCPN__IOS__
+  IosCapDragVelocity(n_vel, tacc);
+#endif
 
   m_chart_drag_inertia_active = true;
   // First callback as fast as possible.
@@ -5451,6 +5471,9 @@ bool ChartCanvas::SetViewPoint(double lat, double lon, double scale_ppm,
                                double skew, double rotation, int projection,
                                bool b_adjust, bool b_refresh) {
   if (ChartData->IsBusy()) return false;
+#ifdef __OCPN__IOS__
+  IosClampViewPoint(lat, scale_ppm, projection);
+#endif
   bool b_ret = false;
   if (skew > PI) /* so our difference tests work, put in range of +-Pi */
     skew -= 2 * PI;

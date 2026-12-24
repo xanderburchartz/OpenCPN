@@ -1359,6 +1359,33 @@ private:
   wxLongLong m_chart_drag_inertia_time;
   wxLongLong m_chart_drag_inertia_start_time;
   bool m_chart_drag_inertia_active;
+#ifdef __OCPN__IOS__
+  /** Set by IosOnZoom() at the start of a pinch; IosClampDragTime() then
+   * skips the inertia of the drag that ends the pinch and clears it. Both are
+   * in the iOS app layer, which is why this is a member. */
+  bool m_iosPinchSeen = false;
+
+  // Hooks implemented in the iOS app layer. They are members because they
+  // use the private drag, view and scale state of the canvas.
+
+  /** Pinch zoom: zooms the chart by the change of the zoom factor. */
+  void IosOnZoom(wxZoomGestureEvent &event);
+  /**
+   * Called from StartChartDragInertia() with the number of samples and their
+   * summed time in seconds. May raise tacc to a minimum per sample.
+   * @return true if no inertia must be started.
+   */
+  bool IosClampDragTime(size_t n_vel, double &tacc);
+  /** Limits m_chart_drag_velocity_x/y after they are computed. */
+  void IosCapDragVelocity(size_t n_vel, double tacc);
+  /**
+   * Called at the start of SetViewPoint() with its arguments. In the
+   * Mercator projection (projection is the requested projection type) it
+   * may change lat and scale_ppm to keep the view inside the zoom-out limit
+   * and away from the poles.
+   */
+  void IosClampViewPoint(double &lat, double &scale_ppm, int projection);
+#endif
   double m_last_elapsed;
   std::vector<int> m_drag_vec_x;
   std::vector<int> m_drag_vec_y;
