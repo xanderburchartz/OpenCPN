@@ -845,6 +845,8 @@ bool MyFrame::StartRebuildChartDatabase() {
   if (ChartDirArray.GetCount()) {
     //              Create and Save a new Chart Database based on the hints
     //              given in the config file
+#ifndef __OCPN__IOS__
+    // Not on iOS: the update starts without a message to confirm.
     if (g_NeedDBUpdate == 1) {
       wxString msg1(
           _("OpenCPN needs to update the chart database from config file "
@@ -854,6 +856,7 @@ bool MyFrame::StartRebuildChartDatabase() {
                              wxICON_INFORMATION | wxOK);
       mdlg.ShowModal();
     }
+#endif
 
     delete ChartData;
     ChartData = new ChartDB();
