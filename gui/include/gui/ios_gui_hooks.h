@@ -28,6 +28,7 @@
 #ifdef __OCPN__IOS__
 
 class wxAuiManager;
+class wxFrame;
 class wxString;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
@@ -37,6 +38,12 @@ void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
  * @return true when the user agrees.
  */
 bool ocpnios_ShowNavWarning(const wxString& title, const wxString& message);
+
+/** Applies the colours of the current scheme to the frame and its children. */
+void ocpnios_ApplySchemeColors(wxFrame* frame);
+
+/** Called once at the end of the startup sequence (OnInitTimer, last step). */
+void ocpnios_OnStartupDone();
 
 #endif  // __OCPN__IOS__
 
