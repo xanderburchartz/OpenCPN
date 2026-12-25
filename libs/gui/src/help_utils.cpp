@@ -36,10 +36,13 @@ static bool IsWindows() {
  * Add some margin heuristics.
  */
 static wxSize GetTextSize(wxWindow* window, const std::string text) {
+#ifndef __OCPN__IOS__
+  // On iOS GetTextExtent() takes the text as one line: measure it per line.
   if (!IsWindows()) {
     wxSize size =  window->GetTextExtent(text);
     return {size.x * 10 / 9, size.y *  5 / 4};
   }
+#endif
 
   auto ss = std::stringstream(text);
   int width = 0;
