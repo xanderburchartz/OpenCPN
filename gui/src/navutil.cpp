@@ -115,6 +115,10 @@
 #include "androidUTIL.h"
 #endif
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 MyConfig *pConfig;  ///< Global instance
 static bool g_bLayersLoaded;
 
@@ -1477,6 +1481,19 @@ bool MyConfig::LoadChartDirArray(ArrayOfCDI &ChartDirArray) {
           new_dir.Prepend(g_Platform->GetSharedDataDir());
           dirname = new_dir;
         }
+
+#ifdef __OCPN__IOS__
+        if (ocpnios_MapContainerChartDir(dirname)) nAdjustChartDirs++;
+        // Entries from several containers can name one directory.
+        bool listed = false;
+        for (size_t i = 0; i < ChartDirArray.GetCount() && !listed; i++)
+          listed = ChartDirArray[i].fullpath == dirname.BeforeFirst('^');
+        if (listed) {
+          nAdjustChartDirs++;
+          bCont = pConfig->GetNextEntry(str, dummy);
+          continue;
+        }
+#endif
 
         ChartDirInfo cdi;
         cdi.fullpath = dirname.BeforeFirst('^');

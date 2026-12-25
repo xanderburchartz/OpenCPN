@@ -27,6 +27,8 @@
 
 #ifdef __OCPN__IOS__
 
+#include <wx/string.h>
+
 class wxAuiManager;
 class wxString;
 
@@ -37,6 +39,14 @@ void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
  * @return true when the user agrees.
  */
 bool ocpnios_ShowNavWarning(const wxString& title, const wxString& message);
+
+/**
+ * Map a chart directory in an earlier data container of the app onto the
+ * current container, as the container gets a new path when the app is
+ * installed again. \p dirname may end in "^magic".
+ * \return true if \p dirname was changed.
+ */
+bool ocpnios_MapContainerChartDir(wxString& dirname);
 
 #endif  // __OCPN__IOS__
 
