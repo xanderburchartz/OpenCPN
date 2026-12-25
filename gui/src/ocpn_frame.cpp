@@ -6881,7 +6881,13 @@ ocpnToolBarSimple *MyFrame::CreateMasterToolbar() {
   tic = new ToolbarItemContainer(
       ID_MENU_ROUTE_NEW, style->GetToolIcon("MUI_route", TOOLICON_NORMAL),
       style->GetToolIcon("MUI_route", TOOLICON_TOGGLED), wxITEM_CHECK,
+#ifdef __OCPN__IOS__
+      // iOS: no keyboard shortcut in the label, as there is usually no
+      // keyboard.
+      wxString(_("Create Route")), "MUI_route");
+#else
       wxString(_("Create Route")) << " (Ctrl-R)", "MUI_route");
+#endif
 
   g_MainToolbar->AddToolItem(tic);
 
@@ -6925,7 +6931,12 @@ ocpnToolBarSimple *MyFrame::CreateMasterToolbar() {
   //  And finally add the MOB tool
   tic = new ToolbarItemContainer(
       ID_MOB, style->GetToolIcon("mob_btn", TOOLICON_NORMAL), wxITEM_NORMAL,
+#ifdef __OCPN__IOS__
+      // iOS: no keyboard shortcut in the label.
+      wxString(_("Drop MOB Marker")), "mob_btn");
+#else
       wxString(_("Drop MOB Marker")) << _(" (Ctrl-Space)"), "mob_btn");
+#endif
   g_MainToolbar->AddToolItem(tic);
 
   // Build the toolbar
