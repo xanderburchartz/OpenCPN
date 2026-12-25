@@ -802,10 +802,17 @@ private:
   public:
     explicit ExtraRmbRmcLine(wxWindow* parent) : wxPanel(parent, wxID_ANY) {
       auto hbox = new wxBoxSizer(wxHORIZONTAL);
+#ifdef __OCPN__IOS__
+      // iOS: the info button on the left, so that it stays on the screen.
+      hbox->Add(new InfoButton(this, g_btouch, kInfoHeader, kInfo),
+                wxSizerFlags().Border(wxRIGHT).Center());
+      hbox->Add(new RmbRmcCheckbox(this), wxSizerFlags(1).Expand());
+#else
       hbox->Add(new RmbRmcCheckbox(this), wxSizerFlags().Expand());
       hbox->Add(1, 1, 1, wxEXPAND);
       hbox->Add(new InfoButton(this, g_btouch, kInfoHeader, kInfo),
                 wxSizerFlags().Border());
+#endif
       SetSizer(hbox);
       wxWindow::Layout();
       wxWindow::Show();
@@ -819,12 +826,19 @@ private:
 
   public:
     explicit NmeaFilterRow(wxWindow* parent) : wxPanel(parent) {
+#ifdef __OCPN__IOS__
+      // iOS: the period below the checkbox, so that it stays on the screen.
+      auto hbox = new wxBoxSizer(wxVERTICAL);
+      auto checkbox_flags = wxSizerFlags();
+#else
       auto hbox = new wxBoxSizer(wxHORIZONTAL);
+      auto checkbox_flags = wxSizerFlags().Align(wxALIGN_CENTRE);
+#endif
       checkbox = new wxCheckBox(
           this, wxID_ANY,
           _("Filter NMEA course and speed data. Filter period: "));
       checkbox->SetValue(g_bfilter_cogsog);
-      hbox->Add(checkbox, wxSizerFlags().Align(wxALIGN_CENTRE));
+      hbox->Add(checkbox, checkbox_flags);
       filter_period =
           new wxTextCtrl(this, wxID_ANY, "", wxDefaultPosition,
                          wxSize(50, 3 * wxWindow::GetCharWidth()), 0);
@@ -884,7 +898,12 @@ private:
           m_spin_ctrl(new wxSpinCtrl(this, wxID_ANY)),
           m_text(new wxStaticText(this, wxID_ANY, "")) {
       m_spin_ctrl->SetRange(8, 32);
+#ifdef __OCPN__IOS__
+      // iOS: two rows of a label and a value, to fit a phone.
+      wxSizer* hbox = new wxFlexGridSizer(2);
+#else
       auto hbox = new wxBoxSizer(wxHORIZONTAL);
+#endif
       auto flags = wxSizerFlags().Align(wxALIGN_CENTRE_VERTICAL).Border();
       hbox->Add(new wxStaticText(this, wxID_ANY, _("Netmask: ")), flags);
       hbox->Add(m_text, flags);
