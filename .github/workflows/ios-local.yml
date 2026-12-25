@@ -5,6 +5,11 @@
 name: iOS (self-hosted)
 
 'on':
+  # The push trigger only registers this workflow with GitHub; the job
+  # itself runs for workflow_dispatch only.
+  push:
+    branches:
+      - ci-local
   workflow_dispatch:
     inputs:
       target_ref:
@@ -19,6 +24,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, "${{ inputs.label }}"]
     name: iOS simulator arm64 (${{ inputs.target_ref }})
     timeout-minutes: 120
