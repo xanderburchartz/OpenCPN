@@ -1,0 +1,51 @@
+---
+# Fork only. Runs the iOS build of a branch on a self-hosted runner on
+# our own Mac. Only started by hand (workflow_dispatch); the runner label
+# is random per run, so no other workflow can land on that runner.
+name: iOS (self-hosted)
+
+'on':
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: Branch or commit to build
+        required: true
+      label:
+        description: Runner label of this run
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: [self-hosted, "${{ inputs.label }}"]
+    name: iOS simulator arm64 (${{ inputs.target_ref }})
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+          clean: true
+
+      - name: Show commit
+        run: git log -1 --format='%H %s'
+
+      - name: Dependencies from the local cache
+        run: |
+          key=$(cat ci/ios-deps.sh buildios/*.patch 2>/dev/null | shasum -a 256 | cut -c1-16)
+          store="$OCPN_RUNNER_CACHE/ios-deps-$key"
+          mkdir -p "$store" cache
+          rm -rf cache/ios
+          ln -s "$store" cache/ios
+          echo "cache key $key"
+
+      - name: Configure and build
+        run: nice -n 10 ci/github-build-ios.sh
+
+      - name: Clean up
+        if: always()
+        run: rm -rf build-ios
