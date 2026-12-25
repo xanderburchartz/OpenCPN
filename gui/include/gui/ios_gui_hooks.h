@@ -27,6 +27,7 @@
 
 #ifdef __OCPN__IOS__
 
+class MyConfig;
 class wxAuiManager;
 class wxString;
 
@@ -37,6 +38,12 @@ void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
  * @return true when the user agrees.
  */
 bool ocpnios_ShowNavWarning(const wxString& title, const wxString& message);
+
+/**
+ * Sets the chart text and sounding size factors to 5 once, and records in the
+ * config that it did.
+ */
+void ocpnios_ConfigTextScaleDefault(MyConfig* cfg);
 
 #endif  // __OCPN__IOS__
 

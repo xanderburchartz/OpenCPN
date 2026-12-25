@@ -115,6 +115,10 @@
 #include "androidUTIL.h"
 #endif
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 MyConfig *pConfig;  ///< Global instance
 static bool g_bLayersLoaded;
 
@@ -491,6 +495,11 @@ int MyConfig::LoadMyConfigRaw(bool bAsTemplate) {
   Read("ShipScaleFactor", &g_ShipScaleFactor);
   Read("ENCSoundingScaleFactor", &g_ENCSoundingScaleFactor);
   Read("ENCTextScaleFactor", &g_ENCTextScaleFactor);
+#ifdef __OCPN__IOS__
+  // iOS: a larger default for the chart text and sounding size, applied once,
+  // not when a template is loaded.
+  if (!bAsTemplate) ocpnios_ConfigTextScaleDefault(this);
+#endif
   Read("ObjQueryAppendFilesExt", &g_ObjQFileExt);
 
   // Plugin catalog handler persistent variables.
