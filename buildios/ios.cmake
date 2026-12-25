@@ -220,10 +220,12 @@ set(IOS_SRC
     ${CMAKE_SOURCE_DIR}/ios/a11y_workaround.cpp
     ${CMAKE_SOURCE_DIR}/ios/app_active.cpp
     ${CMAKE_SOURCE_DIR}/ios/aui_panes.cpp
+    ${CMAKE_SOURCE_DIR}/ios/frame.cpp
     ${CMAKE_SOURCE_DIR}/ios/icon_combo.cpp
     ${CMAKE_SOURCE_DIR}/ios/internal_gps.mm
     ${CMAKE_SOURCE_DIR}/ios/ios_sound.mm
     ${CMAKE_SOURCE_DIR}/ios/startup_busy.mm
+    ${CMAKE_SOURCE_DIR}/ios/ui_look.mm
     ${CMAKE_SOURCE_DIR}/ios/welcome.mm
 )
 
