@@ -27,6 +27,8 @@
 
 #ifdef __OCPN__IOS__
 
+class ArrayOfCDI;
+class wxConfigBase;
 class wxString;
 
 void ocpnios_HideBusyHud();
@@ -38,9 +40,14 @@ void ocpnios_MapBundleDataPath(wxString& val);
 /**
  * Maps a chart directory (with its "^" suffix) that no longer exists, in an
  * earlier data container of the app, onto the current container, if the
- * directory exists there, and counts it in nAdjustChartDirs.
+ * directory exists there, and counts it in nAdjustChartDirs. The earlier
+ * container is the one saved in config by the previous run; without a saved
+ * one, any container. Saves the current container in config.
+ * @return false if the directory is in dirs already and must be dropped; it
+ * is counted in nAdjustChartDirs then.
  */
-void ocpnios_MapContainerChartDir(wxString& dirname, int& nAdjustChartDirs);
+bool ocpnios_MapContainerChartDir(wxConfigBase& config, const ArrayOfCDI& dirs,
+                                  wxString& dirname, int& nAdjustChartDirs);
 void ocpnios_ShowBusyHud();
 void ocpnios_ShowStartupBusy();
 void ocpnios_WaitUntilActive();
