@@ -98,6 +98,11 @@ static wxString UtfFilledCircle() {
 static wxString UtfOpenCircle() {
   return wxString::FromUTF8(reinterpret_cast<const char*>(u8"\u25c8"));
 }
+#ifdef __OCPN__IOS__
+static wxString UtfMiddleDot() {
+  return wxString::FromUTF8(reinterpret_cast<const char*>(u8"\u00b7"));
+}
+#endif
 static wxString UtfWastebasket() {
   return wxString::FromUTF8(reinterpret_cast<const char*>(u8"\U0001f5d1"));
 }
@@ -286,6 +291,25 @@ public:
       SetLabelTextColour(GetGlobalColor("DILG3"));
     }
     HideRowLabels();
+#ifdef __OCPN__IOS__
+    // iOS: a list instead of a table, to fit a phone. No column headers;
+    // protocol and direction are shown below the data port in column 1,
+    // columns 2 and 3 are hidden. IosLayoutColumns() gives column 1 the
+    // width that is left.
+    SetColLabelSize(0);
+    HideCol(2);
+    HideCol(3);
+    SetDefaultRowSize(2 * GetCharHeight() + 18, true);
+    // A minimum width, so that the list also follows a page that gets
+    // narrower: its best width is the width it has.
+    SetMinSize(wxSize(
+        GetColSize(0) + GetColSize(4) + GetColSize(5) + GetColSize(6) + 100,
+        -1));
+    Bind(wxEVT_SIZE, [&](wxSizeEvent& ev) {
+      ev.Skip();
+      CallAfter(&Connections::IosLayoutColumns);
+    });
+#endif
     SetColAttributes(parent);
 
     OnColorChange();
@@ -372,7 +396,14 @@ public:
       else
         m_tooltips[row][0] = _("Disabled, click to enable");
       std::string protocol = NavAddr::BusToString((*it)->GetCommProtocol());
+#ifdef __OCPN__IOS__
+      SetCellValue(row, 1,
+                   wxString((*it)->GetStrippedDSPort()) + "\n" + protocol +
+                       "  " + UtfMiddleDot() + "  " +
+                       (*it)->GetPortDirectionValueStr());
+#else
       SetCellValue(row, 1, protocol);
+#endif
       SetCellValue(row, 2, (*it)->GetPortDirectionValueStr());
       SetCellValue(row, 3, (*it)->GetStrippedDSPort());
       m_tooltips[row][3] = (*it)->user_comment;
@@ -397,6 +428,9 @@ public:
     OnConnectionChange(m_connections);
     OnColorChange();
 
+#ifdef __OCPN__IOS__
+    IosLayoutColumns();
+#else
     if (IsAndroid()) {
       int ic = 0;
       for (auto val : m_header_column_widths) {
@@ -405,7 +439,19 @@ public:
       }
     } else
       AutoSize();
+#endif
   }
+
+#ifdef __OCPN__IOS__
+  /** iOS: give column 1 the width that the other columns leave. */
+  void IosLayoutColumns() {
+    int rest = GetClientSize().x;
+    for (int col : {0, 4, 5, 6}) rest -= GetColSize(col);
+    if (rest < 100 || rest == GetColSize(1)) return;
+    SetColSize(1, rest);
+    ForceRefresh();
+  }
+#endif
 
   /** std::sort support: Compare two ConnectionParams w r t state. */
   class ConnStateCompare {
@@ -929,6 +975,9 @@ public:
     vbox->AddSpacer(wxWindow::GetCharHeight());
     auto conn_flags = wxSizerFlags().Border();
     if (IsAndroid()) conn_flags = wxSizerFlags().Border().Expand();
+#ifdef __OCPN__IOS__
+    conn_flags = wxSizerFlags().Border().Expand();  // iOS: the full width
+#endif
     vbox->Add(conn_grid, conn_flags);
     vbox->Add(new AddConnectionButton(this, m_evt_add_connection, on_edit_conn),
               wxSizerFlags().Border());
