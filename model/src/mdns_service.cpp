@@ -334,6 +334,17 @@ int ocpn_service_callback(int sock, const struct sockaddr* from, size_t addrlen,
   return 0;
 }
 
+// True when the socket can no longer be used because the system closed it.
+// select() then reports the socket readable forever while recvfrom() fails,
+// so the service loop would spin.
+static bool socket_is_dead(int sock) {
+  int err = 0;
+  socklen_t len = sizeof(err);
+  if (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char*)&err, &len) != 0)
+    return true;
+  return err != 0;
+}
+
 // Provide a mDNS service, answering incoming DNS-SD and mDNS queries
 void service_mdns(const char* hostname, const char* service_name,
                   int service_port) {
@@ -446,8 +457,9 @@ void service_mdns(const char* hostname, const char* service_name,
   service.record_aaaa.rclass = 0;
   service.record_aaaa.ttl = 0;
 
-  // Send an announcement on startup of service
-  {
+  // Send an announcement on startup of service, and again after the sockets
+  // had to be opened anew
+  auto announce = [&]() {
     printf("Sending announce\n");
     mdns_record_t additional[5]{{}};
     size_t additional_count = 0;
@@ -463,7 +475,8 @@ void service_mdns(const char* hostname, const char* service_name,
       mdns_announce_multicast(sockets[isock], buffer, capacity,
                               service.record_ptr, 0, 0, additional,
                               additional_count);
-  }
+  };
+  announce();
 
   // This is a crude implementation that checks for incoming queries
   while (running_server) {
@@ -480,12 +493,35 @@ void service_mdns(const char* hostname, const char* service_name,
     timeout.tv_usec = 100000;
 
     if (select(nfds, &readfs, 0, 0, &timeout) >= 0) {
+      bool dead = false;
       for (int isock = 0; isock < num_sockets; ++isock) {
         if (FD_ISSET(sockets[isock], &readfs)) {
+          if (socket_is_dead(sockets[isock])) {
+            dead = true;
+            continue;
+          }
           mdns_socket_listen(sockets[isock], buffer, capacity,
                              ocpn_service_callback, &service);
         }
         FD_SET(sockets[isock], &readfs);
+      }
+      if (dead) {
+        // Start over with new sockets, as at startup
+        printf("mDNS service: socket closed by the system, opening anew\n");
+        for (int isock = 0; isock < num_sockets; ++isock)
+          mdns_socket_close(sockets[isock]);
+        num_sockets = 0;
+        while (num_sockets <= 0 && running_server) {
+          std::this_thread::sleep_for(std::chrono::seconds(2));
+          num_sockets = open_service_sockets(
+              sockets, sizeof(sockets) / sizeof(sockets[0]));
+        }
+        if (num_sockets <= 0) break;
+        service.address_ipv4 = service_address_ipv4;
+        service.address_ipv6 = service_address_ipv6;
+        service.record_a.data.a.addr = service.address_ipv4;
+        service.record_aaaa.data.aaaa.addr = service.address_ipv6;
+        announce();
       }
     } else {
       break;
