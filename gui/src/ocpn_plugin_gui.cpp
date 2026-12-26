@@ -905,6 +905,7 @@ bool UpdateSingleWaypoint(PlugIn_Waypoint* pwaypoint) {
 
     prp->m_lat = pwaypoint->m_lat;
     prp->m_lon = pwaypoint->m_lon;
+    prp->m_wpBBox.Invalidate();
     prp->SetIconName(pwaypoint->m_IconName);
     prp->SetName(pwaypoint->m_MarkName);
     prp->m_MarkDescription = pwaypoint->m_MarkDescription;
@@ -2092,6 +2093,7 @@ bool UpdateSingleWaypointExV2(PlugIn_Waypoint_ExV2* pwaypoint) {
 
     prp->m_lat = pwaypoint->m_lat;
     prp->m_lon = pwaypoint->m_lon;
+    prp->m_wpBBox.Invalidate();
     prp->SetIconName(pwaypoint->IconName);
     prp->SetName(pwaypoint->m_MarkName);
     prp->m_MarkDescription = pwaypoint->m_MarkDescription;
@@ -2430,6 +2432,7 @@ bool UpdateSingleWaypointEx(PlugIn_Waypoint_Ex* pwaypoint) {
 
     prp->m_lat = pwaypoint->m_lat;
     prp->m_lon = pwaypoint->m_lon;
+    prp->m_wpBBox.Invalidate();
     prp->SetIconName(pwaypoint->IconName);
     prp->SetName(pwaypoint->m_MarkName);
     prp->m_MarkDescription = pwaypoint->m_MarkDescription;
