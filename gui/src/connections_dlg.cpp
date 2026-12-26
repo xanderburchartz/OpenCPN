@@ -303,6 +303,8 @@ public:
     SetColLabelSize(0);
     HideCol(2);
     HideCol(3);
+    // No edit column: a tap on the row edits it, see OnClickCell().
+    HideCol(5);
     SetDefaultRowSize(2 * GetCharHeight() + 18, true);
     // A minimum width, so that the list also follows a page that gets
     // narrower: its best width is the width it has.
@@ -585,6 +587,10 @@ private:
       HandleEnable(row);
     else if (col == 5) {
       HandleEdit(row);
+#ifdef __OCPN__IOS__
+    } else if (col == 1) {
+      HandleEdit(row);
+#endif
     } else if (col == 6) {
       HandleDelete(row);
     }
