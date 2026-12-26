@@ -33,6 +33,7 @@ class wxAuiManager;
 class wxGrid;
 class wxGridCellRenderer;
 class wxString;
+enum class ConnState;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
 
@@ -55,6 +56,17 @@ void ocpnios_BindCellTap(wxGrid* grid, std::function<void(int, int)> on_tap);
  * wxGridCellAttr::SetRenderer().
  */
 wxGridCellRenderer* ocpnios_NewSwitchCellRenderer();
+
+/**
+ * A grid cell renderer for column 1 of the connection list: the first line
+ * of the cell value, and in grey below it the rest and the value of the
+ * state column. The caller gets one reference, for
+ * wxGridCellAttr::SetRenderer().
+ */
+wxGridCellRenderer* ocpnios_NewConnectionTextRenderer();
+
+/** The state of a connection as a short word, empty when there is none. */
+wxString ocpnios_ConnStateWord(ConnState state);
 
 #endif  // __OCPN__IOS__
 
