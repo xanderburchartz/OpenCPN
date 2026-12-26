@@ -3039,6 +3039,8 @@ void MyFrame::ToggleChartBar(ChartCanvas *cc) {
 void MyFrame::ToggleColorScheme() {
   static bool lastIsNight;
   ColorScheme s = user_colors::GetColorScheme();
+  // Day can also be set by the high contrast option, after Night.
+  if (s == GLOBAL_COLOR_SCHEME_DAY) lastIsNight = false;
   if (!g_hicon_colors) {
     int is = (int)s;
     is++;
