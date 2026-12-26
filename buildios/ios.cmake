@@ -223,6 +223,7 @@ set(IOS_SRC
     ${CMAKE_SOURCE_DIR}/ios/grid_tap.cpp
     ${CMAKE_SOURCE_DIR}/ios/connection_switch.cpp
     ${CMAKE_SOURCE_DIR}/ios/row_button.cpp
+    ${CMAKE_SOURCE_DIR}/ios/card_corners.cpp
     ${CMAKE_SOURCE_DIR}/ios/connection_row.cpp
     ${CMAKE_SOURCE_DIR}/ios/icon_combo.cpp
     ${CMAKE_SOURCE_DIR}/ios/internal_gps.mm
