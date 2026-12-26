@@ -5478,10 +5478,39 @@ bool ChartCanvas::SetViewPoint(double lat, double lon, double scale_ppm,
 
   // Clamp so the viewport edges don't extend beyond the maximum latitude
   // coverage. The basemap covers ±85°, and Mercator is undefined at ±90°.
-  // Iterate to converge since Mercator is non-linear.
+  // For the other projections, iterate to converge.
   static const double MAX_LAT = 85.0;
 
-  if (VPoint.pix_height > 0 && scale_ppm > 0) {
+  if (VPoint.pix_height > 0 && scale_ppm > 0 &&
+      VPoint.m_projection_type == PROJECTION_MERCATOR) {
+    // In Mercator the northing from the center to an edge does not depend on
+    // the latitude of the center, so the limit can be computed directly.
+    // Keep the center off the poles, where the northing is not finite.
+    VPoint.clat = wxMax(-MAX_LAT, wxMin(MAX_LAT, VPoint.clat));
+    double top_lat, bottom_lat, edge_lon, east, max_north;
+    VPoint.GetLLFromPix(wxPoint2DDouble(VPoint.pix_width / 2.0, 0), &top_lat,
+                        &edge_lon);
+    VPoint.GetLLFromPix(
+        wxPoint2DDouble(VPoint.pix_width / 2.0, VPoint.pix_height), &bottom_lat,
+        &edge_lon);
+    if (!std::isnan(top_lat) && !std::isnan(bottom_lat)) {
+      double center, top, bottom;
+      toSM(MAX_LAT, 0, 0, 0, &east, &max_north);
+      toSM(VPoint.clat, 0, 0, 0, &east, &center);
+      toSM(top_lat, 0, 0, 0, &east, &top);
+      toSM(bottom_lat, 0, 0, 0, &east, &bottom);
+      double limited;
+      if (top - bottom > 2 * max_north) {
+        // The view is taller than the latitude range, no center keeps both
+        // edges inside: center it on the equator.
+        limited = 0;
+      } else {
+        limited = wxMin(center, max_north - (top - center));
+        limited = wxMax(limited, (center - bottom) - max_north);
+      }
+      if (limited != center) fromSM(0, limited, 0, 0, &VPoint.clat, &edge_lon);
+    }
+  } else if (VPoint.pix_height > 0 && scale_ppm > 0) {
     double edge_lat, edge_lon;
 
     for (int i = 0; i < 3; i++) {
