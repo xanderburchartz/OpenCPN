@@ -425,6 +425,11 @@ RoutePropDlg::RoutePropDlg(wxWindow* parent, wxWindowID id,
   m_dataViewListColumnEmpty = m_dvlcWaypoints->AppendTextColumn(
       "", wxDATAVIEW_CELL_INERT, columWidths[14],
       static_cast<wxAlignment>(wxALIGN_LEFT), colFlags);
+#ifdef __OCPN__IOS__
+  // iOS: the ellipsis cut values in columns wide enough for them.
+  for (unsigned int i = 0; i < m_dvlcWaypoints->GetColumnCount(); i++)
+    m_dvlcWaypoints->GetColumn(i)->GetRenderer()->DisableEllipsize();
+#endif
   bSizerData->Add(m_dvlcWaypoints, 1, wxALL | wxEXPAND, 5);
 
   m_pnlBasic->SetSizer(bSizerData);
