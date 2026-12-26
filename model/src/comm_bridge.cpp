@@ -367,6 +367,13 @@ void CommBridge::OnWatchdogTimer() {
   if (m_watchdogs.heading_watchdog <= 0) {
     gHdt = NAN;
     active_priority_heading.recent_active_time = -1;
+    if (m_watchdogs.heading_watchdog % 5 == 0) {
+      // Send AppMsg telling of watchdog expiry
+      auto msg = std::make_shared<GPSWatchdogMsg>(
+          GPSWatchdogMsg::WDSource::heading, m_watchdogs.heading_watchdog);
+      auto& msgbus = AppMsgBus::GetInstance();
+      msgbus.Notify(std::move(msg));
+    }
     if (g_nNMEADebug && (m_watchdogs.heading_watchdog == 0))
       wxLogMessage("   ***HDT Watchdog timeout...");
 

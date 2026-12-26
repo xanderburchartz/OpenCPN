@@ -4982,6 +4982,10 @@ void MyFrame::HandleGPSWatchdogMsg(std::shared_ptr<const GPSWatchdogMsg> msg) {
     } else if (msg->wd_source == GPSWatchdogMsg::WDSource::velocity) {
       bool last_bVelocityValid = bVelocityValid;
       bVelocityValid = false;
+    } else if (msg->wd_source == GPSWatchdogMsg::WDSource::heading) {
+      // Stop the 10 Hz update from extrapolating the lost heading.
+      gHdt = NAN;
+      gHdt_gt = NAN;
     }
 
     UpdateStatusBar();
