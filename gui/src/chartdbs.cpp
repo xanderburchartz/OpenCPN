@@ -1475,6 +1475,22 @@ bool ChartDatabase::Read(const wxString &filePath) {
     msg.Printf("  Chart directory #%d: ", iDir);
     msg.Append(dir);
     wxLogMessage(msg);
+    // A directory that is gone and is not one of the configured chart
+    // directories makes the database stale. A configured directory that is
+    // missing, for instance on a drive that is not mounted, is kept.
+    if (!wxDirExists(dir)) {
+      bool configured = false;
+      for (unsigned int j = 0; j < m_dir_array.GetCount(); j++) {
+        if (dir.IsSameAs(m_dir_array[j].fullpath)) {
+          configured = true;
+          break;
+        }
+      }
+      if (!configured) {
+        wxLogMessage("Chartdb: chart directory is gone, rebuilding database");
+        goto read_error;
+      }
+    }
     m_chartDirs.Add(dir);
   }
 
