@@ -346,6 +346,7 @@ bool RoutePoint::IsSharedInVisibleRoute() {
 void RoutePoint::SetPosition(double lat, double lon) {
   m_lat = lat;
   m_lon = lon;
+  m_wpBBox.Invalidate();
 }
 
 bool RoutePoint::IsSame(RoutePoint *pOtherRP) {
