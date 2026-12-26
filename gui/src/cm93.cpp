@@ -1654,17 +1654,14 @@ bool Ingest_CM93_Cell(const char *cell_file_name, Cell_Info_Block *pCIB) {
   try {
     int file_length;
 
-    //    Get the file length
-    FILE *flstream = fopen(cell_file_name, "rb");
-    if (!flstream) return false;
-
-    fseek(flstream, 0, SEEK_END);
-    file_length = ftell(flstream);
-    fclose(flstream);
-
     //    Open the file
     FILE *stream = fopen(cell_file_name, "rb");
     if (!stream) return false;
+
+    //    Get the file length
+    fseek(stream, 0, SEEK_END);
+    file_length = ftell(stream);
+    fseek(stream, 0, SEEK_SET);
 
     //    Validate the integrity of the cell file
 
