@@ -27,7 +27,9 @@
 
 #ifdef __OCPN__IOS__
 
+class options;
 class wxAuiManager;
+class wxSizer;
 class wxString;
 
 void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
@@ -37,6 +39,16 @@ void ocpnios_FloatPluginPanes(wxAuiManager* mgr);
  * @return true when the user agrees.
  */
 bool ocpnios_ShowNavWarning(const wxString& title, const wxString& message);
+
+/**
+ * Adds the header row of the Options dialog to @p sizer: a back button and
+ * the name of the category. With it the dialog shows either its list of
+ * categories or the page of one category.
+ */
+void ocpnios_OptionsCreateHeader(options* dialog, wxSizer* sizer, int border);
+
+/** Shows the list of categories of the Options dialog. */
+void ocpnios_OptionsShowList(options* dialog);
 
 #endif  // __OCPN__IOS__
 

@@ -122,6 +122,10 @@
 #include "usb_devices.h"
 #include "waypointman_gui.h"
 
+#ifdef __OCPN__IOS__
+#include "ios_gui_hooks.h"
+#endif
+
 #ifdef ocpnUSE_GL
 #include "gl_chart_canvas.h"
 extern GLuint g_raster_format;
@@ -6059,6 +6063,9 @@ void options::CreateControls() {
   CreateListbookIcons();
 
   m_pListbook->SetImageList(m_topImgList);
+#ifdef __OCPN__IOS__
+  ocpnios_OptionsCreateHeader(this, itemBoxSizer2, border_size);
+#endif
   itemBoxSizer2->Add(m_pListbook, 1, wxALL | wxEXPAND, border_size);
 
   m_OK_Cancel_Apply_buttons = new wxBoxSizer(wxHORIZONTAL);
@@ -6182,6 +6189,10 @@ void options::SetInitialPage(int page_sel, int sub_page) {
       }
     }
   }
+#ifdef __OCPN__IOS__
+  // iOS: start with the list of categories.
+  ocpnios_OptionsShowList(this);
+#endif
 }
 
 void options::SetColorScheme(ColorScheme cs) {
