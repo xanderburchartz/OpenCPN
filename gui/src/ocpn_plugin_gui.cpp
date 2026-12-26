@@ -753,7 +753,10 @@ void PlugInPlaySound(wxString& sound_file) {
 //---------------------------------------------------------------------------
 
 // API Route and Waypoint Support
-PlugIn_Waypoint::PlugIn_Waypoint() { m_HyperlinkList = NULL; }
+PlugIn_Waypoint::PlugIn_Waypoint() {
+  m_HyperlinkList = NULL;
+  m_IsVisible = true;
+}
 
 PlugIn_Waypoint::PlugIn_Waypoint(double lat, double lon,
                                  const wxString& icon_ident,
@@ -762,6 +765,7 @@ PlugIn_Waypoint::PlugIn_Waypoint(double lat, double lon,
   wxDateTime now = wxDateTime::Now();
   m_CreateTime = now.ToUTC();
   m_HyperlinkList = NULL;
+  m_IsVisible = true;
 
   m_lat = lat;
   m_lon = lon;
