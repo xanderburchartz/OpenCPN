@@ -94,6 +94,7 @@ void doUndoMoveWaypoint(UndoAction* action, ChartCanvas* cc) {
   lon = currentPoint->m_lon;
   currentPoint->m_lat = lastPoint->y;
   currentPoint->m_lon = lastPoint->x;
+  currentPoint->m_wpBBox.Invalidate();
   lastPoint->y = lat;
   lastPoint->x = lon;
   SelectItem* selectable = (SelectItem*)action->selectable[0];
