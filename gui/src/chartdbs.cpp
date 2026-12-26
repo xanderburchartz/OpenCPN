@@ -60,6 +60,52 @@
 
 ChartGroupArray *g_pGroupArray;
 
+namespace {
+
+/**
+ * Collect the files below a directory that match one of a set of masks,
+ * as wxDir::GetAllFiles() does for one mask. A file is added once for
+ * each mask it matches.
+ */
+class MaskTraverser : public wxDirTraverser {
+public:
+  MaskTraverser(const wxArrayString &masks, wxArrayString &files)
+      : m_masks(masks), m_files(files), m_count(masks.GetCount(), 0) {
+#ifdef __WXMSW__
+    // File names are not case sensitive
+    for (auto &mask : m_masks) mask.MakeUpper();
+#endif
+  }
+
+  wxDirTraverseResult OnFile(const wxString &filename) override {
+    wxString name = filename.AfterLast(wxFileName::GetPathSeparator());
+#ifdef __WXMSW__
+    name.MakeUpper();
+#endif
+    for (size_t i = 0; i < m_masks.GetCount(); i++) {
+      if (wxMatchWild(m_masks[i], name, false)) {
+        m_files.Add(filename);
+        m_count[i]++;
+      }
+    }
+    return wxDIR_CONTINUE;
+  }
+
+  wxDirTraverseResult OnDir(const wxString &) override {
+    return wxDIR_CONTINUE;
+  }
+
+  /** Number of files that matched mask i. */
+  int GetCount(size_t i) const { return m_count[i]; }
+
+private:
+  wxArrayString m_masks;
+  wxArrayString &m_files;
+  std::vector<int> m_count;
+};
+
+}  // namespace
+
 static int s_dbVersion;  //    Database version currently in use at runtime
                          //  Needed for ChartTableEntry::GetChartType() only
                          //  TODO This can go away at opencpn Version 1.3.8 and
@@ -2324,43 +2370,31 @@ int ChartDatabase::SearchDirAndAddCharts(wxString &dir_name_base,
   }
 
   if (!b_found_cm93) {
+    // Match all masks in one traversal of the tree.
+    wxArrayString masks;
+    masks.Add(filespec);
+#ifndef __WXMSW__
+    // add lowercase filespec files too
+    if (filespec != lowerFileSpec) masks.Add(lowerFileSpec);
+#endif
+#ifdef OCPN_USE_LZMA
+    // add xz compressed files;
+    masks.Add(filespecXZ);
+    masks.Add(lowerFileSpecXZ);
+#endif
+    MaskTraverser traverser(masks, FileList);
     wxDir dir(dir_name);
-    dir.GetAllFiles(dir_name, &FileList, filespec, gaf_flags);
+    if (dir.IsOpened()) dir.Traverse(traverser, wxEmptyString, gaf_flags);
 
 #ifdef __ANDROID__
-    if (!FileList.GetCount()) {
-      wxArrayString afl = androidTraverseDir(dir_name, filespec);
+    // The .xz masks never had this fallback.
+    for (size_t i = 0; i < masks.GetCount() && masks[i] != filespecXZ; i++) {
+      if (traverser.GetCount(i)) continue;
+      wxArrayString afl = androidTraverseDir(dir_name, masks[i]);
       for (wxArrayString::const_iterator item = afl.begin(); item != afl.end();
            item++)
         FileList.Add(*item);
     }
-#endif
-
-#ifndef __WXMSW__
-    if (filespec != lowerFileSpec) {
-      // add lowercase filespec files too
-      wxArrayString lowerFileList;
-      dir.GetAllFiles(dir_name, &lowerFileList, lowerFileSpec, gaf_flags);
-
-#ifdef __ANDROID__
-      if (!lowerFileList.GetCount()) {
-        wxArrayString afl = androidTraverseDir(dir_name, lowerFileSpec);
-        for (wxArrayString::const_iterator item = afl.begin();
-             item != afl.end(); item++)
-          lowerFileList.Add(*item);
-      }
-#endif
-
-      for (wxArrayString::const_iterator item = lowerFileList.begin();
-           item != lowerFileList.end(); item++)
-        FileList.Add(*item);
-    }
-#endif
-
-#ifdef OCPN_USE_LZMA
-    // add xz compressed files;
-    dir.GetAllFiles(dir_name, &FileList, filespecXZ, gaf_flags);
-    dir.GetAllFiles(dir_name, &FileList, lowerFileSpecXZ, gaf_flags);
 #endif
 
     FileList.Sort();  // Sorted processing order makes the progress bar more
