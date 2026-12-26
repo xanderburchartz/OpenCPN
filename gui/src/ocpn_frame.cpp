@@ -5156,7 +5156,8 @@ static double hdt_avg;
           if (fabs(tentative_hdt_rate_gt - hdt_rate_gt) < 180.)
             hdt_rate_gt = tentative_hdt_rate_gt;
 
-          gHdt = gHdt_gt_m1;
+          // The 10 Hz update extrapolates from the previous report.
+          if (g_btenhertz) gHdt = gHdt_gt_m1;
         }
       }
     }
